@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 500" width="380" height="500">
+  <defs>
+    <radialGradient id="dome" cx="35%" cy="25%" r="85%">
+      <stop offset="0" stop-color="#d9c2ff"/>
+      <stop offset="0.45" stop-color="#8f86ff"/>
+      <stop offset="1" stop-color="#3ab4ee"/>
+    </radialGradient>
+    <linearGradient id="tent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a98bff"/>
+      <stop offset="1" stop-color="#3cc8f5"/>
+    </linearGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.14"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+
+  <!-- shelves: two boards with posters standing on them -->
+  <g>
+    <rect x="22" y="318" width="336" height="14" rx="7" fill="url(#board)"/>
+    <rect x="22" y="418" width="336" height="14" rx="7" fill="url(#board)"/>
+    <g>
+      <rect x="36" y="262" width="34" height="56" rx="5" fill="#aa5cc3"/>
+      <rect x="76" y="270" width="34" height="48" rx="5" fill="#00a4dc"/>
+      <rect x="116" y="258" width="34" height="60" rx="5" fill="#e6a700"/>
+      <rect x="156" y="268" width="34" height="50" rx="5" fill="#e05a5a"/>
+      <rect x="196" y="260" width="34" height="58" rx="5" fill="#66bb6a"/>
+      <rect x="236" y="270" width="34" height="48" rx="5" fill="#7d6bff"/>
+      <rect x="36" y="364" width="34" height="54" rx="5" fill="#3cc8f5"/>
+      <rect x="76" y="358" width="34" height="60" rx="5" fill="#c77dff"/>
+      <rect x="116" y="368" width="34" height="50" rx="5" fill="#e6a700"/>
+      <rect x="156" y="360" width="34" height="58" rx="5" fill="#00a4dc"/>
+    </g>
+  </g>
+
+  <!-- poster being slid into the first shelf by a tentacle -->
+  <g transform="rotate(14 300 238)">
+    <rect x="283" y="205" width="34" height="56" rx="5" fill="#ff8fb1"/>
+  </g>
+
+  <!-- glow and dome -->
+  <ellipse cx="190" cy="120" rx="150" ry="95" fill="#8f86ff" opacity="0.45" filter="url(#glow)"/>
+  <path d="M62 180 C62 82 120 34 190 34 C260 34 318 82 318 180 Q296 196 274 180 T230 180 T190 180 T146 180 T102 180 T62 180 Z" fill="url(#dome)"/>
+  <path d="M96 78 C118 52 148 44 170 44" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="9" stroke-linecap="round"/>
+
+  <!-- face -->
+  <circle cx="150" cy="128" r="12" fill="#14112b"/><circle cx="154" cy="124" r="4.5" fill="#fff"/>
+  <circle cx="230" cy="128" r="12" fill="#14112b"/><circle cx="234" cy="124" r="4.5" fill="#fff"/>
+  <path d="M176 148 Q190 162 204 148" fill="none" stroke="#14112b" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="124" cy="150" rx="13" ry="8" fill="#ff9ccf" opacity="0.5"/>
+  <ellipse cx="256" cy="150" rx="13" ry="8" fill="#ff9ccf" opacity="0.5"/>
+
+  <!-- tentacles -->
+  <g fill="none" stroke="url(#tent)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M110 186 C92 216 128 236 108 268 C94 292 112 312 100 340"/>
+    <path d="M150 188 C136 232 168 250 150 296 C140 322 160 346 148 392"/>
+    <path d="M200 188 C190 228 222 246 204 290 C196 316 214 342 204 380 C200 396 212 410 204 430"/>
+    <path d="M248 186 C262 216 232 232 252 262 C262 280 252 292 262 306"/>
+    <path d="M286 182 C318 196 322 232 298 246"/>
+  </g>
+</svg>

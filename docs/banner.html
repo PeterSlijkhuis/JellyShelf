@@ -1,39 +1,103 @@
 <!DOCTYPE html>
-<!-- Source for banner.png. Render at 1280x720 (e.g. a headless browser screenshot). -->
+<!-- Source for jellyshelf.png (README banner and plugin image). Render at 1280x720 (e.g. a headless browser screenshot). -->
 <html>
 <head>
 <meta charset="utf-8">
 <style>
   html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; }
   body {
-    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-family: 'Poppins', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
     background:
       radial-gradient(circle at 18% 30%, rgba(170, 92, 195, .55), transparent 45%),
       radial-gradient(circle at 85% 80%, rgba(0, 164, 220, .45), transparent 45%),
       linear-gradient(135deg, #0d0b24 0%, #1b1240 55%, #0a1f3a 100%);
-    color: #fff; display: flex; align-items: center; gap: 56px; padding: 0 96px; box-sizing: border-box;
+    color: #fff; display: flex; align-items: center; gap: 70px; padding: 0 96px; box-sizing: border-box; position: relative;
   }
+  .waves { position: absolute; inset: 0; opacity: .18; }
+  .logo { flex: none; position: relative; }
+  .text { position: relative; }
   h1 { font-size: 112px; font-weight: 800; margin: 0; line-height: 1; letter-spacing: -2px; }
   h1 span { background: linear-gradient(90deg, #c77dff, #3cc8f5); -webkit-background-clip: text; color: transparent; }
   p { font-size: 34px; font-weight: 500; margin: 22px 0 34px; color: #d9d4f5; }
-  .chips { display: flex; gap: 14px; }
+  .chips { display: flex; gap: 14px; flex-wrap: wrap; }
   .chip { font-size: 22px; font-weight: 500; padding: 8px 22px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); }
-  .rows { display: flex; flex-direction: column; gap: 22px; margin-left: auto; transform: rotate(-4deg); }
-  .row { display: flex; gap: 14px; }
-  .row:nth-child(2) { margin-left: 60px; }
-  .p { width: 96px; height: 144px; border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.35); }
 </style>
 </head>
 <body>
-  <div>
-    <h1>Jelly<span>Shelf</span></h1>
-    <p>Collections that fill and rotate themselves.</p>
-    <div class="chips"><span class="chip">Pin-safe</span><span class="chip">Seasonal</span><span class="chip">Server-side</span></div>
-  </div>
-  <div class="rows">
-    <div class="row"><div class="p" style="background:linear-gradient(160deg,#aa5cc3,#5b2d7a)"></div><div class="p" style="background:linear-gradient(160deg,#00a4dc,#0b5a7a)"></div><div class="p" style="background:linear-gradient(160deg,#e6a700,#8a5d00)"></div></div>
-    <div class="row"><div class="p" style="background:linear-gradient(160deg,#e05a5a,#7a2424)"></div><div class="p" style="background:linear-gradient(160deg,#66bb6a,#2c6b30)"></div><div class="p" style="background:linear-gradient(160deg,#aa5cc3,#00a4dc)"></div></div>
-    <div class="row"><div class="p" style="background:linear-gradient(160deg,#00a4dc,#aa5cc3)"></div><div class="p" style="background:linear-gradient(160deg,#c77dff,#3d2a7a)"></div><div class="p" style="background:linear-gradient(160deg,#3cc8f5,#10456a)"></div></div>
-  </div>
+<svg class="waves" viewBox="0 0 1280 720" preserveAspectRatio="none">
+  <path d="M0 560 Q160 500 320 560 T640 560 T960 560 T1280 560" fill="none" stroke="#fff" stroke-width="3"/>
+  <path d="M0 610 Q160 550 320 610 T640 610 T960 610 T1280 610" fill="none" stroke="#fff" stroke-width="2"/>
+  <path d="M0 660 Q160 600 320 660 T640 660 T960 660 T1280 660" fill="none" stroke="#fff" stroke-width="1.5"/>
+</svg>
+<div class="logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 500" width="400" height="526">
+  <defs>
+    <radialGradient id="dome" cx="35%" cy="25%" r="85%">
+      <stop offset="0" stop-color="#d9c2ff"/>
+      <stop offset="0.45" stop-color="#8f86ff"/>
+      <stop offset="1" stop-color="#3ab4ee"/>
+    </radialGradient>
+    <linearGradient id="tent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a98bff"/>
+      <stop offset="1" stop-color="#3cc8f5"/>
+    </linearGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.14"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+
+  <!-- shelves: two boards with posters standing on them -->
+  <g>
+    <rect x="22" y="318" width="336" height="14" rx="7" fill="url(#board)"/>
+    <rect x="22" y="418" width="336" height="14" rx="7" fill="url(#board)"/>
+    <g>
+      <rect x="36" y="262" width="34" height="56" rx="5" fill="#aa5cc3"/>
+      <rect x="76" y="270" width="34" height="48" rx="5" fill="#00a4dc"/>
+      <rect x="116" y="258" width="34" height="60" rx="5" fill="#e6a700"/>
+      <rect x="156" y="268" width="34" height="50" rx="5" fill="#e05a5a"/>
+      <rect x="196" y="260" width="34" height="58" rx="5" fill="#66bb6a"/>
+      <rect x="236" y="270" width="34" height="48" rx="5" fill="#7d6bff"/>
+      <rect x="36" y="364" width="34" height="54" rx="5" fill="#3cc8f5"/>
+      <rect x="76" y="358" width="34" height="60" rx="5" fill="#c77dff"/>
+      <rect x="116" y="368" width="34" height="50" rx="5" fill="#e6a700"/>
+      <rect x="156" y="360" width="34" height="58" rx="5" fill="#00a4dc"/>
+    </g>
+  </g>
+
+  <!-- poster being slid into the first shelf by a tentacle -->
+  <g transform="rotate(14 300 238)">
+    <rect x="283" y="205" width="34" height="56" rx="5" fill="#ff8fb1"/>
+  </g>
+
+  <!-- glow and dome -->
+  <ellipse cx="190" cy="120" rx="150" ry="95" fill="#8f86ff" opacity="0.45" filter="url(#glow)"/>
+  <path d="M62 180 C62 82 120 34 190 34 C260 34 318 82 318 180 Q296 196 274 180 T230 180 T190 180 T146 180 T102 180 T62 180 Z" fill="url(#dome)"/>
+  <path d="M96 78 C118 52 148 44 170 44" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="9" stroke-linecap="round"/>
+
+  <!-- face -->
+  <circle cx="150" cy="128" r="12" fill="#14112b"/><circle cx="154" cy="124" r="4.5" fill="#fff"/>
+  <circle cx="230" cy="128" r="12" fill="#14112b"/><circle cx="234" cy="124" r="4.5" fill="#fff"/>
+  <path d="M176 148 Q190 162 204 148" fill="none" stroke="#14112b" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="124" cy="150" rx="13" ry="8" fill="#ff9ccf" opacity="0.5"/>
+  <ellipse cx="256" cy="150" rx="13" ry="8" fill="#ff9ccf" opacity="0.5"/>
+
+  <!-- tentacles -->
+  <g fill="none" stroke="url(#tent)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M110 186 C92 216 128 236 108 268 C94 292 112 312 100 340"/>
+    <path d="M150 188 C136 232 168 250 150 296 C140 322 160 346 148 392"/>
+    <path d="M200 188 C190 228 222 246 204 290 C196 316 214 342 204 380 C200 396 212 410 204 430"/>
+    <path d="M248 186 C262 216 232 232 252 262 C262 280 252 292 262 306"/>
+    <path d="M286 182 C318 196 322 232 298 246"/>
+  </g>
+</svg>
+
+</div>
+<div class="text">
+  <h1>Jelly<span>Shelf</span></h1>
+  <p>Collections that fill themselves</p>
+  <div class="chips"><span class="chip">Pin-safe</span><span class="chip">Seasonal</span><span class="chip">Genre rules</span></div>
+</div>
 </body>
 </html>

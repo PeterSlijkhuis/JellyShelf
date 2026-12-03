@@ -6,5 +6,6 @@
   "description": "Keeps native Jellyfin collections filled from rules and rotates them on a schedule. Each shelf is a collection that is changed in place and never recreated, so a row pinned in a TV app such as Wholphin keeps working. Rules cover runtime, year, genre, tag, rating, library, watched state, favorites and when an item was added. Runs entirely on the server.",
   "owner": "PeterSlijkhuis",
   "category": "General",
-  "targetAbi": "12.2.0.0"
+  "targetAbi": "12.2.0.0",
+  "imageUrl": "https://raw.githubusercontent.com/PeterSlijkhuis/JellyShelf/main/docs/jellyshelf.png"
 }

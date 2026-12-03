@@ -24,11 +24,7 @@
                 background: linear-gradient(120deg, rgba(170, 92, 195, 0.28), rgba(0, 164, 220, 0.22));
                 border: 1px solid var(--js-line);
             }
-            #JellyShelfPage .js-logo {
-                width: 54px; height: 54px; border-radius: 14px; flex: none; display: grid; place-items: center;
-                font-weight: 700; font-size: 1.05em; color: #fff;
-                background: linear-gradient(135deg, var(--js-accent-2), var(--js-accent)); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-            }
+            #JellyShelfPage .js-logo { width: 64px; height: 70px; flex: none; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.3)); }
             #JellyShelfPage .js-hero h1 { margin: 0; font-size: 1.7em; font-weight: 600; }
             #JellyShelfPage .js-hero p { margin: 0.2em 0 0; opacity: 0.8; }
             #JellyShelfPage .js-hero-text { flex: 1 1 260px; }
@@ -90,7 +86,18 @@
         <div data-role="content">
             <div class="content-primary">
                 <header class="js-hero">
-                    <div class="js-logo" aria-hidden="true">JS</div>
+                    <svg class="js-logo" viewBox="40 20 300 330" aria-hidden="true">
+                        <defs>
+                            <radialGradient id="jsDome" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#d9c2ff"/><stop offset="0.45" stop-color="#8f86ff"/><stop offset="1" stop-color="#3ab4ee"/></radialGradient>
+                            <linearGradient id="jsTent" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a98bff"/><stop offset="1" stop-color="#3cc8f5"/></linearGradient>
+                        </defs>
+                        <path d="M62 180 C62 82 120 34 190 34 C260 34 318 82 318 180 Q296 196 274 180 T230 180 T190 180 T146 180 T102 180 T62 180 Z" fill="url(#jsDome)"/>
+                        <circle cx="150" cy="128" r="14" fill="#14112b"/><circle cx="230" cy="128" r="14" fill="#14112b"/>
+                        <path d="M176 150 Q190 164 204 150" fill="none" stroke="#14112b" stroke-width="7" stroke-linecap="round"/>
+                        <g fill="none" stroke="url(#jsTent)" stroke-width="14" stroke-linecap="round">
+                            <path d="M110 190 C94 224 126 244 110 290"/><path d="M190 190 C180 232 206 254 192 310"/><path d="M270 188 C284 224 256 244 272 290"/>
+                        </g>
+                    </svg>
                     <div class="js-hero-text">
                         <h1>JellyShelf</h1>
                         <p>Collections that fill and rotate themselves. Each one is changed in place, so a row pinned in a TV app keeps working.</p>
