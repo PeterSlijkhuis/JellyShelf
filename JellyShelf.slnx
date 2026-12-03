@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Jellyfin.Plugin.JellyShelf.Tests/Jellyfin.Plugin.JellyShelf.Tests.csproj" />
+  <Project Path="Jellyfin.Plugin.JellyShelf/Jellyfin.Plugin.JellyShelf.csproj" />
+</Solution>
