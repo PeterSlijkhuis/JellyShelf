@@ -15,9 +15,13 @@ public static class RuleEvaluator
         if (r.MinCommunityRating is { } minR && (c.Rating is null || c.Rating < minR)) return false;
         if (r.MaxCommunityRating is { } maxR && (c.Rating is null || c.Rating > maxR)) return false;
 
-        if (r.Genres.Count > 0 && !Overlaps(r.Genres, c.Genres)) return false;
+        if (r.Genres.Count > 0 && !(r.GenreMatch == GenreMatch.All
+                ? r.Genres.All(g => c.Genres.Contains(g, StringComparer.OrdinalIgnoreCase))
+                : Overlaps(r.Genres, c.Genres))) return false;
         if (r.ExcludeGenres.Count > 0 && Overlaps(r.ExcludeGenres, c.Genres)) return false;
         if (r.Tags.Count > 0 && !Overlaps(r.Tags, c.Tags)) return false;
+        if (r.TitleContains.Count > 0 &&
+            !r.TitleContains.Any(w => c.Name.Contains(w, StringComparison.OrdinalIgnoreCase))) return false;
         if (r.OfficialRatings.Count > 0 &&
             !r.OfficialRatings.Contains(c.OfficialRating ?? string.Empty, StringComparer.OrdinalIgnoreCase)) return false;
 

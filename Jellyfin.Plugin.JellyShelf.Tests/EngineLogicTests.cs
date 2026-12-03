@@ -78,4 +78,46 @@ public class EngineLogicTests
         Assert.Empty(add2);
         Assert.Empty(remove2);
     }
+
+    [Fact]
+    public void Title_contains_matches_any_word_ignoring_case()
+    {
+        var rule = new ShelfRule { TitleContains = ["christmas", "santa"] };
+        Assert.True(RuleEvaluator.Matches(rule, C(1) with { Name = "The Santa Clause" }, Now));
+        Assert.False(RuleEvaluator.Matches(rule, C(1) with { Name = "Heat" }, Now));
+    }
+
+    [Theory]
+    [InlineData(12, 15, true)]
+    [InlineData(12, 31, true)]
+    [InlineData(1, 5, true)]
+    [InlineData(1, 6, false)]
+    [InlineData(12, 14, false)]
+    [InlineData(7, 1, false)]
+    public void Season_window_wraps_the_new_year(int month, int day, bool active)
+    {
+        var shelf = new ShelfDefinition { SeasonStartMonth = 12, SeasonStartDay = 15, SeasonEndMonth = 1, SeasonEndDay = 5 };
+        Assert.Equal(active, Season.IsActive(shelf, new DateOnly(2026, month, day)));
+    }
+
+    [Fact]
+    public void Season_window_inside_one_year_and_unset_window()
+    {
+        var oct = new ShelfDefinition { SeasonStartMonth = 10, SeasonStartDay = 1, SeasonEndMonth = 10, SeasonEndDay = 31 };
+        Assert.True(Season.IsActive(oct, new DateOnly(2026, 10, 31)));
+        Assert.False(Season.IsActive(oct, new DateOnly(2026, 11, 1)));
+        Assert.True(Season.IsActive(new ShelfDefinition(), new DateOnly(2026, 6, 1)));
+    }
+
+    [Fact]
+    public void Genre_all_needs_every_genre_any_needs_one()
+    {
+        var romcom = C(1, genres: ["Romance", "Comedy"]);
+        var drama = C(2, genres: ["Romance", "Drama"]);
+        var all = new ShelfRule { Genres = ["romance", "comedy"], GenreMatch = GenreMatch.All };
+        var any = new ShelfRule { Genres = ["Romance", "Comedy"], GenreMatch = GenreMatch.Any };
+        Assert.True(RuleEvaluator.Matches(all, romcom, Now));
+        Assert.False(RuleEvaluator.Matches(all, drama, Now));
+        Assert.True(RuleEvaluator.Matches(any, drama, Now));
+    }
 }

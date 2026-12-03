@@ -6,6 +6,9 @@ namespace Jellyfin.Plugin.JellyShelf.Configuration;
 public enum ShelfItemType { Movie, Series }
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
+public enum OffSeason { Keep, Shrink }
+
+[JsonConverter(typeof(JsonStringEnumConverter))]
 public enum ShelfSort { Random, Title, Year, DateAdded, CommunityRating, Runtime }
 
 public class ShelfDefinition
@@ -37,6 +40,18 @@ public class ShelfDefinition
 
     /// <summary>Id of the managed BoxSet. Set by the engine; never change it by hand.</summary>
     public Guid BoxSetId { get; set; } = Guid.Empty;
+
+    /// <summary>Season window, every year. All four unset = always active. A window may wrap the new year (Dec 15 to Jan 5).</summary>
+    public int? SeasonStartMonth { get; set; }
+
+    public int? SeasonStartDay { get; set; }
+
+    public int? SeasonEndMonth { get; set; }
+
+    public int? SeasonEndDay { get; set; }
+
+    /// <summary>What to do outside the window. Keep leaves the collection as it is; Shrink cuts it to one item. It is never emptied or deleted, because Jellyfin may drop an empty collection and that would break pinned rows.</summary>
+    public OffSeason OffSeason { get; set; } = OffSeason.Keep;
 
     /// <summary>When the engine last refreshed this shelf. Set by the engine.</summary>
     public DateTime? LastRun { get; set; }

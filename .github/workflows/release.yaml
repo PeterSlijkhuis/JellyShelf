@@ -70,9 +70,10 @@ jobs:
           dotnet publish Jellyfin.Plugin.JellyShelf -c Release -o out -p:Version="$VERSION" -p:AssemblyVersion="$VERSION" -p:FileVersion="$VERSION"
           # meta.json makes the zip work as a standalone install too: unzip into plugins/JellyShelf and restart.
           jq --arg v "$VERSION" --arg ts "$TS" --arg notes "$NOTES" \
-            '{guid, name, overview, description, owner, category, targetAbi, version: $v, changelog: $notes, timestamp: $ts, status: "Active", autoUpdate: true, assemblies: []}' \
+            '{guid, name, overview, description, owner, category, targetAbi, version: $v, changelog: $notes, timestamp: $ts, status: "Active", autoUpdate: true, imagePath: "jellyshelf.png", assemblies: []}' \
             .github/plugin.json > out/meta.json
-          (cd out && zip "../$ZIP" Jellyfin.Plugin.JellyShelf.dll meta.json)
+          cp docs/jellyshelf.png out/
+          (cd out && zip "../$ZIP" Jellyfin.Plugin.JellyShelf.dll meta.json jellyshelf.png)
           echo "TS=$TS" >> "$GITHUB_ENV"
           echo "ZIP=$ZIP" >> "$GITHUB_ENV"
 

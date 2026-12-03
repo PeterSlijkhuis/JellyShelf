@@ -3,6 +3,9 @@ using System.Text.Json.Serialization;
 namespace Jellyfin.Plugin.JellyShelf.Configuration;
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
+public enum GenreMatch { Any, All }
+
+[JsonConverter(typeof(JsonStringEnumConverter))]
 public enum WatchedFilter { Any, Unwatched, Watched }
 
 public class ShelfRule
@@ -22,12 +25,18 @@ public class ShelfRule
     /// <summary>Only items added to the library more than N days ago.</summary>
     public int? AddedBeforeDays { get; set; }
 
-    /// <summary>Item must have at least one of these genres. Empty = any.</summary>
+    /// <summary>Genres the item must have, see GenreMatch. Empty = any.</summary>
     public List<string> Genres { get; set; } = new();
+
+    /// <summary>Any = at least one of Genres. All = every one of them (Romance and Comedy for a romcom).</summary>
+    public GenreMatch GenreMatch { get; set; } = GenreMatch.Any;
 
     public List<string> ExcludeGenres { get; set; } = new();
 
     public List<string> Tags { get; set; } = new();
+
+    /// <summary>Title must contain at least one of these words (any case). Empty = any title.</summary>
+    public List<string> TitleContains { get; set; } = new();
 
     /// <summary>Official ratings such as PG-13. Empty = any.</summary>
     public List<string> OfficialRatings { get; set; } = new();

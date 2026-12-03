@@ -24,11 +24,7 @@
                 background: linear-gradient(120deg, rgba(170, 92, 195, 0.28), rgba(0, 164, 220, 0.22));
                 border: 1px solid var(--js-line);
             }
-            #JellyShelfPage .js-logo {
-                width: 54px; height: 54px; border-radius: 14px; flex: none; display: grid; place-items: center;
-                font-weight: 700; font-size: 1.05em; color: #fff;
-                background: linear-gradient(135deg, var(--js-accent-2), var(--js-accent)); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-            }
+            #JellyShelfPage .js-logo { width: 64px; height: 70px; flex: none; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.3)); }
             #JellyShelfPage .js-hero h1 { margin: 0; font-size: 1.7em; font-weight: 600; }
             #JellyShelfPage .js-hero p { margin: 0.2em 0 0; opacity: 0.8; }
             #JellyShelfPage .js-hero-text { flex: 1 1 260px; }
@@ -90,7 +86,18 @@
         <div data-role="content">
             <div class="content-primary">
                 <header class="js-hero">
-                    <div class="js-logo" aria-hidden="true">JS</div>
+                    <svg class="js-logo" viewBox="40 20 300 330" aria-hidden="true">
+                        <defs>
+                            <radialGradient id="jsDome" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#d9c2ff"/><stop offset="0.45" stop-color="#8f86ff"/><stop offset="1" stop-color="#3ab4ee"/></radialGradient>
+                            <linearGradient id="jsTent" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a98bff"/><stop offset="1" stop-color="#3cc8f5"/></linearGradient>
+                        </defs>
+                        <path d="M62 180 C62 82 120 34 190 34 C260 34 318 82 318 180 Q296 196 274 180 T230 180 T190 180 T146 180 T102 180 T62 180 Z" fill="url(#jsDome)"/>
+                        <circle cx="150" cy="128" r="14" fill="#14112b"/><circle cx="230" cy="128" r="14" fill="#14112b"/>
+                        <path d="M176 150 Q190 164 204 150" fill="none" stroke="#14112b" stroke-width="7" stroke-linecap="round"/>
+                        <g fill="none" stroke="url(#jsTent)" stroke-width="14" stroke-linecap="round">
+                            <path d="M110 190 C94 224 126 244 110 290"/><path d="M190 190 C180 232 206 254 192 310"/><path d="M270 188 C284 224 256 244 272 290"/>
+                        </g>
+                    </svg>
                     <div class="js-hero-text">
                         <h1>JellyShelf</h1>
                         <p>Collections that fill and rotate themselves. Each one is changed in place, so a row pinned in a TV app keeps working.</p>
@@ -117,6 +124,7 @@
                 var config = null;
                 var users = [];
                 var libraries = [];
+                var genres = [];
                 var timer = null;
                 var saving = null;
                 var again = false;
@@ -249,6 +257,109 @@
                     return wrap;
                 }
 
+                var GENRE_PRESETS = [
+                    { label: 'Horror', name: 'Horror night', genres: ['Horror'], match: 'Any' },
+                    { label: 'Romcom', name: 'Romcom', genres: ['Romance', 'Comedy'], match: 'All' },
+                    { label: 'Sci-fi', name: 'Sci-fi', genres: ['Science Fiction'], match: 'Any' },
+                    { label: 'Family', name: 'Family night', genres: ['Family', 'Animation'], match: 'Any' },
+                    { label: 'Action comedy', name: 'Action comedy', genres: ['Action', 'Comedy'], match: 'All' },
+                    { label: 'Documentary', name: 'Documentaries', genres: ['Documentary'], match: 'Any' }
+                ];
+
+                // Genres come from the server, so the chips always match what is in the library.
+                function genreSection(shelf, rerender) {
+                    var rule = shelf.Rule;
+                    var names = genres.slice();
+                    rule.Genres.forEach(function (g) { if (names.indexOf(g) < 0) { names.push(g); } });
+                    var chips = el('div', { className: 'js-chips' });
+                    names.forEach(function (g) {
+                        var c = el('button', { type: 'button', className: 'js-chip', textContent: g });
+                        function paint() { c.setAttribute('aria-pressed', rule.Genres.indexOf(g) >= 0 ? 'true' : 'false'); }
+                        c.addEventListener('click', function () {
+                            var at = rule.Genres.indexOf(g);
+                            if (at >= 0) { rule.Genres.splice(at, 1); } else { rule.Genres.push(g); }
+                            paint(); dirty();
+                        });
+                        paint();
+                        chips.append(c);
+                    });
+                    var presets = el('div', { className: 'js-chips', style: 'margin-bottom:0.9em' });
+                    GENRE_PRESETS.forEach(function (p) {
+                        var c = el('button', { type: 'button', className: 'js-chip', textContent: p.label });
+                        c.addEventListener('click', function () {
+                            shelf.Name = p.name;
+                            rule.Genres = p.genres.slice();
+                            rule.GenreMatch = p.match;
+                            rerender(); dirty();
+                        });
+                        presets.append(c);
+                    });
+                    return el('div', null,
+                        el('p', { className: 'js-hint', textContent: 'Pick a preset or choose genres below. With "all of", an item needs every picked genre, so Romance and Comedy gives romcoms.' }),
+                        presets,
+                        el('div', { className: 'js-fields', style: 'margin-bottom:0.9em' },
+                            field('Match', selectInput(rule, 'GenreMatch', [['Any', 'Any of the genres'], ['All', 'All of the genres']]))),
+                        genres.length ? chips : el('div', { className: 'js-empty', textContent: 'No genres found in the library yet.' }));
+                }
+
+                var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+                // A preset fills the window and one rule. Everything stays editable afterwards.
+                var PRESETS = [
+                    { label: 'Christmas', name: 'Christmas', from: [12, 1], to: [12, 31], rule: { TitleContains: ['Christmas', 'Xmas', 'Santa'] } },
+                    { label: 'Halloween', name: 'Halloween', from: [10, 1], to: [10, 31], rule: { Genres: ['Horror'] } },
+                    { label: 'Valentine', name: 'Valentine', from: [2, 1], to: [2, 14], rule: { Genres: ['Romance'] } },
+                    { label: 'Summer', name: 'Summer', from: [6, 21], to: [8, 31], rule: { Genres: ['Adventure'] } }
+                ];
+
+                function monthSelect(obj, key) {
+                    var s = el('select');
+                    s.append(el('option', { value: '', textContent: 'Any' }));
+                    MONTHS.forEach(function (m, i) {
+                        var o = el('option', { value: String(i + 1), textContent: m });
+                        o.selected = obj[key] === i + 1;
+                        s.append(o);
+                    });
+                    s.addEventListener('change', function () { obj[key] = s.value ? parseInt(s.value, 10) : null; dirty(); });
+                    return s;
+                }
+
+                function dayInput(obj, key) {
+                    var i = el('input', { type: 'number', min: 1, max: 31, value: obj[key] == null ? '' : obj[key] });
+                    i.addEventListener('input', function () {
+                        var v = parseInt(i.value, 10);
+                        obj[key] = isNaN(v) ? null : Math.min(31, Math.max(1, v));
+                        dirty();
+                    });
+                    return i;
+                }
+
+                function seasonSection(shelf, rerender) {
+                    var presets = el('div', { className: 'js-chips' });
+                    PRESETS.forEach(function (p) {
+                        var c = el('button', { type: 'button', className: 'js-chip', textContent: p.label });
+                        c.addEventListener('click', function () {
+                            shelf.Name = p.name;
+                            shelf.SeasonStartMonth = p.from[0]; shelf.SeasonStartDay = p.from[1];
+                            shelf.SeasonEndMonth = p.to[0]; shelf.SeasonEndDay = p.to[1];
+                            Object.keys(p.rule).forEach(function (k) { shelf.Rule[k] = p.rule[k].slice(); });
+                            rerender(); dirty();
+                        });
+                        presets.append(c);
+                    });
+                    return el('div', null,
+                        el('div', { className: 'js-sub', textContent: 'Season (optional)' }),
+                        el('p', { className: 'js-hint', textContent: 'Fill a shelf only during part of the year, such as Christmas. Leave the month on Any to keep it filled all year. Start with a preset, then change it.' }),
+                        presets,
+                        el('div', { className: 'js-fields', style: 'margin-top:0.9em' },
+                            field('Active from, month', monthSelect(shelf, 'SeasonStartMonth')),
+                            field('Active from, day', dayInput(shelf, 'SeasonStartDay')),
+                            field('Until, month', monthSelect(shelf, 'SeasonEndMonth')),
+                            field('Until, day', dayInput(shelf, 'SeasonEndDay')),
+                            field('Outside the season', selectInput(shelf, 'OffSeason', [['Keep', 'Leave the collection as it is'], ['Shrink', 'Cut it to one item']]))),
+                        el('p', { className: 'js-hint', style: 'margin-top:0.6em', textContent: 'The collection is never emptied or deleted outside the season, so a pinned row keeps working.' }));
+                }
+
                 function statusText(s) {
                     if (!s.LastRun) { return 'Not refreshed yet. The collection appears after the first refresh.'; }
                     return 'Last refresh ' + new Date(s.LastRun).toLocaleString() + ': ' + s.LastAdded + ' added, ' + s.LastRemoved + ' removed, ' + s.LastTotal + ' in the collection.';
@@ -302,13 +413,16 @@
                             field('Not played for (days)', numInput(rule, 'NotPlayedForDays')),
                             field('Lowest rating', numInput(rule, 'MinCommunityRating', { float: true, step: 0.1 })),
                             field('Highest rating', numInput(rule, 'MaxCommunityRating', { float: true, step: 0.1 })),
-                            field('Genres (any of)', listInput(rule, 'Genres', 'Comedy, Family')),
                             field('Leave out genres', listInput(rule, 'ExcludeGenres', 'Horror')),
+                            field('Title contains (any of)', listInput(rule, 'TitleContains', 'Christmas, Santa')),
                             field('Tags (any of)', listInput(rule, 'Tags', 'christmas')),
                             field('Age ratings (any of)', listInput(rule, 'OfficialRatings', 'PG, PG-13'))),
+                        el('div', { className: 'js-sub', textContent: 'Genres' }),
+                        genreSection(shelf, function () { render(); }),
                         el('div', { className: 'js-tiles' }, tile(rule, 'FavoritesOnly', 'Favorites only', 'Only items marked as a favorite by the users above.')),
                         libraries.length ? el('div', { className: 'js-sub', textContent: 'Libraries (none selected means all)' }) : null,
                         libraries.length ? libraryChips(rule) : null,
+                        seasonSection(shelf, function () { render(); }),
                         el('div', { className: 'js-row' }, previewBtn, refreshBtn, removeBtn),
                         status,
                         preview);
@@ -352,8 +466,8 @@
                 function newShelf() {
                     return {
                         Id: crypto.randomUUID(), Name: 'New shelf', Enabled: true, ItemType: 'Movie', Sort: 'Random',
-                        Descending: false, MaxItems: 20, RotationDays: 1, UserId: ZERO, BoxSetId: ZERO,
-                        Rule: { Watched: 'Any', FavoritesOnly: false, Genres: [], ExcludeGenres: [], Tags: [], OfficialRatings: [], LibraryIds: [] }
+                        Descending: false, MaxItems: 20, RotationDays: 1, UserId: ZERO, BoxSetId: ZERO, OffSeason: 'Keep',
+                        Rule: { Watched: 'Any', FavoritesOnly: false, GenreMatch: 'Any', Genres: [], ExcludeGenres: [], Tags: [], OfficialRatings: [], TitleContains: [], LibraryIds: [] }
                     };
                 }
 
@@ -380,16 +494,18 @@
                     config.Shelves = config.Shelves || [];
                     config.Shelves.forEach(function (s) {
                         s.Rule = s.Rule || {};
-                        ['Genres', 'ExcludeGenres', 'Tags', 'OfficialRatings', 'LibraryIds'].forEach(function (k) { s.Rule[k] = s.Rule[k] || []; });
+                        ['Genres', 'ExcludeGenres', 'Tags', 'OfficialRatings', 'TitleContains', 'LibraryIds'].forEach(function (k) { s.Rule[k] = s.Rule[k] || []; });
                     });
                 }
 
                 page.addEventListener('pageshow', function () {
                     Dashboard.showLoadingMsg();
-                    Promise.all([ApiClient.getPluginConfiguration(pluginId), ApiClient.getUsers(), ApiClient.getVirtualFolders()]).then(function (r) {
+                    Promise.all([ApiClient.getPluginConfiguration(pluginId), ApiClient.getUsers(), ApiClient.getVirtualFolders(),
+                        ApiClient.getJSON(ApiClient.getUrl('Genres', { userId: ApiClient.getCurrentUserId(), includeItemTypes: 'Movie,Series', sortBy: 'SortName' })).catch(function () { return { Items: [] }; })]).then(function (r) {
                         config = r[0];
                         users = r[1] || [];
                         libraries = (r[2] || []).filter(function (f) { return f.CollectionType === 'movies' || f.CollectionType === 'tvshows' || !f.CollectionType; });
+                        genres = ((r[3] && r[3].Items) || []).map(function (g) { return g.Name; });
                         normalize();
                         render();
                     }).catch(function () {
