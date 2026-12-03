@@ -5,6 +5,7 @@ using MediaBrowser.Controller.Collections;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Library;
+using MediaBrowser.Model.Entities;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.JellyShelf.Engine;
@@ -52,9 +53,13 @@ public sealed class ShelfEngine
                 ct.ThrowIfCancellationRequested();
                 try
                 {
-                    var before = shelf.BoxSetId;
-                    results.Add(await RefreshAsync(shelf).ConfigureAwait(false));
-                    changed |= before != shelf.BoxSetId;
+                    var result = await RefreshAsync(shelf).ConfigureAwait(false);
+                    shelf.LastRun = DateTime.UtcNow;
+                    shelf.LastAdded = result.Added;
+                    shelf.LastRemoved = result.Removed;
+                    shelf.LastTotal = result.Total;
+                    results.Add(result);
+                    changed = true;
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -100,6 +105,13 @@ public sealed class ShelfEngine
         }
 
         shelf.BoxSetId = boxSet.Id;
+        if (!string.Equals(boxSet.Name, shelf.Name, StringComparison.Ordinal))
+        {
+            // Renaming keeps the Guid, so pinned rows survive it.
+            boxSet.Name = shelf.Name;
+            await boxSet.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, CancellationToken.None).ConfigureAwait(false);
+        }
+
         var current = boxSet.GetLinkedChildren().Select(i => i.Id).ToList();
         var (add, remove) = RotationStrategy.Diff(current, desired);
 
@@ -149,7 +161,8 @@ public sealed class ShelfEngine
         {
             IncludeItemTypes = [kind],
             Recursive = true,
-            IsVirtualItem = false
+            IsVirtualItem = false,
+            AncestorIds = shelf.Rule.LibraryIds.ToArray()
         });
 
         var now = DateTime.UtcNow;

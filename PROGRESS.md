@@ -13,7 +13,7 @@ Plugin that keeps native Jellyfin Collections filled and rotated from rules, in 
 ## Next
 - [ ] Verify BoxSet create/add/remove behavior and Guid stability against a live server
 - [ ] Verify the config page renders and saves
-- [ ] Add build.yaml / release packaging if distributing
+- [ ] Add docs/ screenshot and README in the other plugins' style
 
 ## Waiting on me
 Commands I still have to run (commit).
@@ -21,7 +21,8 @@ Commands I still have to run (commit).
 - [ ] Provide a test Jellyfin server or run one in Docker
 
 ## Last verification
-- 2026-12-03 dotnet build: succeeded, 0 warnings (warnings are errors)
+- 2026-12-03 dotnet build (Jellyfin 12.2.0): succeeded, 0 warnings (warnings are errors)
+- 2026-12-03 config page JS: node --check OK; rendered with stubbed ApiClient in headless Chromium, layout matches other Jelly plugins
 - 2026-12-03 dotnet test: 4 passed (rules, rotation, sort/cap, diff)
 - Not run: anything against a live Jellyfin server (none available); config page never loaded in a browser
 
@@ -31,6 +32,8 @@ Commands I still have to run (commit).
 - 2026-12-03 Watched = watched by at least one user in scope (all users or one). Reason: simplest single bool. Rejected: per-mode all/any.
 - 2026-12-03 Engine finds BoxSet by stored Id, else adopts same-named BoxSet, else creates. Reason: a stale UI save must not orphan a pinned collection.
 - 2026-12-03 Add before remove when diffing. Reason: Jellyfin may delete an emptied collection.
+- 2026-12-03 Build against Jellyfin 12.2.0 via Directory.Build.props, targetAbi 12.2.0.0. Reason: same as the other Jelly plugins; supersedes the 12.4.0 choice above.
+- 2026-12-03 Enums carry JsonStringEnumConverter. Reason: config page sends strings whatever the server JSON options are.
 - 2026-12-03 xunit added as the test framework (new test project only).
 
 ## Open questions
@@ -38,9 +41,9 @@ Commands I still have to run (commit).
 - Does the series "played" state via item.IsPlayed match what clients show? (blocks: Series shelves)
 
 ## Known issues
-- Renaming a shelf does not rename its existing BoxSet.
 - Collection display order in clients follows Jellyfin's collection sort, not the shelf's rotation order.
 - If the BoxSet is deleted by hand, a new one is created with a new Guid; pins must be redone.
 
 ## Log
+- 2026-12-03 restyled config page to match JellyClean/JellyBadge; added library filter, in-place rename, last-run status, poster preview, build/release workflows, plugin.json, Directory.Build.props, editorconfig, license / next: live server check
 - 2026-12-03 scaffolded plugin, engine, task, API, config page, tests, docs / next: live server check

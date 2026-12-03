@@ -1,5 +1,8 @@
+using System.Text.Json.Serialization;
+
 namespace Jellyfin.Plugin.JellyShelf.Configuration;
 
+[JsonConverter(typeof(JsonStringEnumConverter))]
 public enum WatchedFilter { Any, Unwatched, Watched }
 
 public class ShelfRule
@@ -37,6 +40,9 @@ public class ShelfRule
     public WatchedFilter Watched { get; set; } = WatchedFilter.Any;
 
     public bool FavoritesOnly { get; set; }
+
+    /// <summary>Only items inside these libraries (virtual folder ids). Empty = all libraries.</summary>
+    public List<Guid> LibraryIds { get; set; } = new();
 
     /// <summary>Not played in the last N days (never played also matches).</summary>
     public int? NotPlayedForDays { get; set; }

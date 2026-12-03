@@ -1,216 +1,403 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <title>JellyShelf</title>
 </head>
 <body>
-<div id="JellyShelfPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
-    <div data-role="content">
-        <div class="content-primary">
-            <h2>JellyShelf</h2>
-            <p>Each shelf keeps one Jellyfin collection up to date. The collection is changed in place, so pinned rows on TV clients keep working.</p>
-            <div id="js-shelves"></div>
-            <div style="margin-top:1em">
-                <button is="emby-button" type="button" id="js-add" class="raised"><span>Add shelf</span></button>
-                <button is="emby-button" type="button" id="js-save" class="raised button-submit"><span>Save</span></button>
-                <button is="emby-button" type="button" id="js-refresh-all" class="raised"><span>Refresh all now</span></button>
-            </div>
-            <pre id="js-status" style="white-space:pre-wrap"></pre>
-        </div>
-    </div>
-
-    <script type="text/javascript">
-    (function () {
-        var pluginId = 'e2d32f39-29cb-401a-a8d1-a4ac0a68eabf';
-        var page = document.querySelector('#JellyShelfPage');
-        var shelves = [];
-        var users = [];
-
-        // [property, label, kind] for the rule fields. kind: n = number, f = float, l = comma list
-        var RULE_FIELDS = [
-            ['MinRuntimeMinutes', 'Min runtime (min)', 'n'], ['MaxRuntimeMinutes', 'Max runtime (min)', 'n'],
-            ['MinYear', 'Min year', 'n'], ['MaxYear', 'Max year', 'n'],
-            ['AddedWithinDays', 'Added within (days)', 'n'], ['AddedBeforeDays', 'Added more than (days) ago', 'n'],
-            ['MinCommunityRating', 'Min rating', 'f'], ['MaxCommunityRating', 'Max rating', 'f'],
-            ['NotPlayedForDays', 'Not played for (days)', 'n'],
-            ['Genres', 'Genres (comma separated)', 'l'], ['ExcludeGenres', 'Exclude genres', 'l'],
-            ['Tags', 'Tags', 'l'], ['OfficialRatings', 'Official ratings (PG-13, ...)', 'l']
-        ];
-
-        function status(msg) { page.querySelector('#js-status').textContent = msg; }
-
-        function el(tag, attrs, children) {
-            var e = document.createElement(tag);
-            Object.keys(attrs || {}).forEach(function (k) { e[k] = attrs[k]; });
-            (children || []).forEach(function (c) { e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
-            return e;
-        }
-
-        function field(label, input) {
-            return el('div', { className: 'inputContainer' }, [el('label', { className: 'inputLabel inputLabelUnfocused' }, [label]), input]);
-        }
-
-        function select(options, value) {
-            var s = el('select', { className: 'emby-select-withcolor emby-select' });
-            options.forEach(function (o) {
-                var val = Array.isArray(o) ? o[0] : o, text = Array.isArray(o) ? o[1] : o;
-                var opt = el('option', { value: val }, [text]);
-                opt.selected = String(val) === String(value);
-                s.appendChild(opt);
-            });
-            return s;
-        }
-
-        function text(value) { return el('input', { type: 'text', className: 'emby-input', value: value == null ? '' : value }); }
-
-        function renderShelf(shelf, index) {
-            var card = el('fieldset', { className: 'verticalSection', style: 'margin-bottom:1.5em;padding:1em;border:1px solid #444' });
-            var ctl = {};
-            var enabled = el('input', { type: 'checkbox', checked: !!shelf.Enabled });
-            ctl.Enabled = enabled;
-            ctl.Name = text(shelf.Name);
-            ctl.ItemType = select(['Movie', 'Series'], shelf.ItemType);
-            ctl.Sort = select(['Random', 'Title', 'Year', 'DateAdded', 'CommunityRating', 'Runtime'], shelf.Sort);
-            ctl.Descending = el('input', { type: 'checkbox', checked: !!shelf.Descending });
-            ctl.MaxItems = text(shelf.MaxItems);
-            ctl.RotationDays = text(shelf.RotationDays);
-            ctl.UserId = select([['00000000-0000-0000-0000-000000000000', 'All users']].concat(users.map(function (u) { return [u.Id, u.Name]; })), shelf.UserId);
-            ctl.Watched = select(['Any', 'Unwatched', 'Watched'], shelf.Rule.Watched);
-            ctl.FavoritesOnly = el('input', { type: 'checkbox', checked: !!shelf.Rule.FavoritesOnly });
-
-            card.appendChild(el('label', {}, [enabled, ' Enabled']));
-            card.appendChild(field('Collection name', ctl.Name));
-            card.appendChild(field('Type', ctl.ItemType));
-            card.appendChild(field('Max items (0 = no cap)', ctl.MaxItems));
-            card.appendChild(field('Sort', ctl.Sort));
-            card.appendChild(el('label', {}, [ctl.Descending, ' Descending (ignored for Random)']));
-            card.appendChild(field('Random order changes every N days', ctl.RotationDays));
-            card.appendChild(field('Watched state of', ctl.UserId));
-            card.appendChild(field('Watched filter', ctl.Watched));
-            card.appendChild(el('label', {}, [ctl.FavoritesOnly, ' Favorites only']));
-
-            var ruleCtl = {};
-            RULE_FIELDS.forEach(function (f) {
-                var v = shelf.Rule[f[0]];
-                ruleCtl[f[0]] = text(f[2] === 'l' ? (v || []).join(', ') : v);
-                card.appendChild(field(f[1], ruleCtl[f[0]]));
-            });
-
-            var preview = el('pre', { style: 'white-space:pre-wrap' });
-            var bPreview = el('button', { type: 'button', className: 'raised emby-button' }, ['Preview']);
-            var bRefresh = el('button', { type: 'button', className: 'raised emby-button' }, ['Refresh now']);
-            var bRemove = el('button', { type: 'button', className: 'raised emby-button' }, ['Remove']);
-            card.appendChild(el('div', {}, [bPreview, bRefresh, bRemove]));
-            card.appendChild(preview);
-
-            function collect() {
-                var s = JSON.parse(JSON.stringify(shelf)); // keeps Id and BoxSetId as the server sent them
-                s.Enabled = ctl.Enabled.checked;
-                s.Name = ctl.Name.value.trim();
-                s.ItemType = ctl.ItemType.value;
-                s.Sort = ctl.Sort.value;
-                s.Descending = ctl.Descending.checked;
-                s.MaxItems = parseInt(ctl.MaxItems.value, 10) || 0;
-                s.RotationDays = Math.max(1, parseInt(ctl.RotationDays.value, 10) || 1);
-                s.UserId = ctl.UserId.value;
-                s.Rule.Watched = ctl.Watched.value;
-                s.Rule.FavoritesOnly = ctl.FavoritesOnly.checked;
-                RULE_FIELDS.forEach(function (f) {
-                    var raw = ruleCtl[f[0]].value.trim();
-                    if (f[2] === 'l') {
-                        s.Rule[f[0]] = raw ? raw.split(',').map(function (x) { return x.trim(); }).filter(Boolean) : [];
-                    } else {
-                        var n = f[2] === 'f' ? parseFloat(raw) : parseInt(raw, 10);
-                        s.Rule[f[0]] = isNaN(n) ? null : n;
-                    }
-                });
-                return s;
+    <div id="JellyShelfPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-button">
+        <style>
+            /* Same look as the other Jelly plugins, scoped to this page so nothing leaks into the dashboard. */
+            #JellyShelfPage {
+                --js-accent: #00a4dc;
+                --js-accent-2: #aa5cc3;
+                --js-line: rgba(128, 128, 128, 0.22);
+                --js-card: rgba(128, 128, 128, 0.07);
+                --js-radius: 14px;
             }
+            #JellyShelfPage .content-primary { max-width: 1240px; padding-bottom: 8em; }
+            #JellyShelfPage [hidden] { display: none !important; }
+            #JellyShelfPage button:focus-visible { outline: 2px solid var(--js-accent); outline-offset: 2px; }
+            #JellyShelfPage .js-hero {
+                display: flex; align-items: center; gap: 1.2em; flex-wrap: wrap;
+                padding: 1.4em 1.6em; margin: 1em 0 1.4em; border-radius: var(--js-radius);
+                background: linear-gradient(120deg, rgba(170, 92, 195, 0.28), rgba(0, 164, 220, 0.22));
+                border: 1px solid var(--js-line);
+            }
+            #JellyShelfPage .js-logo {
+                width: 54px; height: 54px; border-radius: 14px; flex: none; display: grid; place-items: center;
+                font-weight: 700; font-size: 1.05em; color: #fff;
+                background: linear-gradient(135deg, var(--js-accent-2), var(--js-accent)); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+            }
+            #JellyShelfPage .js-hero h1 { margin: 0; font-size: 1.7em; font-weight: 600; }
+            #JellyShelfPage .js-hero p { margin: 0.2em 0 0; opacity: 0.8; }
+            #JellyShelfPage .js-hero-text { flex: 1 1 260px; }
+            #JellyShelfPage .js-card { background: var(--js-card); border: 1px solid var(--js-line); border-radius: var(--js-radius); padding: 1.3em 1.4em; margin-bottom: 1.2em; }
+            #JellyShelfPage .js-card.off { opacity: 0.6; }
+            #JellyShelfPage .js-card h2 { margin: 0 0 0.25em; font-size: 1.15em; font-weight: 600; }
+            #JellyShelfPage .js-head { display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; margin-bottom: 0.9em; }
+            #JellyShelfPage .js-head .js-field { flex: 1 1 260px; }
+            #JellyShelfPage .js-head .js-tile { width: auto; flex: 0 0 auto; min-width: 200px; }
+            #JellyShelfPage .js-hint { margin: 0 0 1em; opacity: 0.7; font-size: 0.92em; }
+            #JellyShelfPage .js-status { margin: 0.9em 0 0; opacity: 0.75; font-size: 0.9em; }
+            #JellyShelfPage .js-sub { margin: 1.1em 0 0.5em; font-weight: 600; font-size: 0.95em; }
+            #JellyShelfPage .js-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.9em; }
+            #JellyShelfPage .js-field { display: flex; }
+            #JellyShelfPage .js-field label { display: flex; flex-direction: column; gap: 0.35em; flex: 1; font-weight: 600; font-size: 0.9em; }
+            #JellyShelfPage .js-field label input, #JellyShelfPage .js-field label select { margin-top: auto; font-weight: 400; font-size: 1.1em; }
+            #JellyShelfPage .js-field input, #JellyShelfPage .js-field select {
+                width: 100%; box-sizing: border-box; padding: 0.65em 0.8em; border-radius: 10px; font: inherit; min-height: 44px;
+                border: 1px solid var(--js-line); background: rgba(128, 128, 128, 0.1); color: inherit;
+            }
+            #JellyShelfPage .js-field input:focus-visible, #JellyShelfPage .js-field select:focus-visible { outline: 2px solid var(--js-accent); outline-offset: 1px; border-color: var(--js-accent); }
+            #JellyShelfPage .js-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 0.7em; margin: 1em 0; }
+            #JellyShelfPage .js-tile {
+                display: flex; align-items: center; gap: 0.8em; padding: 0.8em 0.9em; text-align: left; width: 100%;
+                border-radius: 12px; border: 1px solid var(--js-line); background: transparent; color: inherit; cursor: pointer; font: inherit;
+            }
+            #JellyShelfPage .js-tile[aria-checked="true"] { border-color: var(--js-accent); background: rgba(0, 164, 220, 0.1); }
+            #JellyShelfPage .js-tile-text { flex: 1; min-width: 0; }
+            #JellyShelfPage .js-tile-text b { display: block; font-weight: 600; }
+            #JellyShelfPage .js-tile-text small { opacity: 0.65; }
+            #JellyShelfPage .js-switch { position: relative; width: 46px; height: 26px; flex: none; border-radius: 999px; background: rgba(128, 128, 128, 0.45); transition: background 0.2s; }
+            #JellyShelfPage .js-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+            #JellyShelfPage [aria-checked="true"] > .js-switch { background: var(--js-accent); }
+            #JellyShelfPage [aria-checked="true"] > .js-switch::after { transform: translateX(20px); }
+            #JellyShelfPage .js-chips { display: flex; gap: 0.45em; flex-wrap: wrap; }
+            #JellyShelfPage .js-chip { padding: 0.4em 0.9em; border-radius: 999px; border: 1px solid var(--js-line); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+            #JellyShelfPage .js-chip[aria-pressed="true"] { border-color: var(--js-accent); background: rgba(0, 164, 220, 0.16); }
+            #JellyShelfPage .js-row { display: flex; gap: 0.6em; align-items: center; flex-wrap: wrap; margin-top: 1em; }
+            #JellyShelfPage .js-btn {
+                padding: 0.65em 1.1em; border-radius: 10px; border: 1px solid var(--js-line); font: inherit; font-weight: 600;
+                cursor: pointer; background: rgba(128, 128, 128, 0.15); color: inherit; white-space: nowrap;
+            }
+            #JellyShelfPage .js-btn.primary { background: linear-gradient(135deg, var(--js-accent-2), var(--js-accent)); border-color: transparent; color: #fff; }
+            #JellyShelfPage .js-btn.danger { background: transparent; border-color: rgba(220, 70, 70, 0.7); color: #e05a5a; }
+            #JellyShelfPage .js-btn:disabled { opacity: 0.5; cursor: default; }
+            #JellyShelfPage .js-empty { padding: 1em; opacity: 0.7; border: 1px dashed var(--js-line); border-radius: 12px; margin-bottom: 0.8em; }
+            #JellyShelfPage .js-posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.7em; margin-top: 0.8em; }
+            #JellyShelfPage .js-poster { font-size: 0.8em; line-height: 1.3; }
+            #JellyShelfPage .js-poster img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; background: rgba(128, 128, 128, 0.2); display: block; margin-bottom: 0.3em; }
+            #JellyShelfPage .js-poster small { opacity: 0.65; }
+            #JellyShelfPage .js-bar {
+                position: sticky; bottom: 1em; z-index: 4; display: flex; gap: 0.7em; align-items: center; justify-content: flex-end; flex-wrap: wrap;
+                padding: 0.8em 1em; border-radius: var(--js-radius); border: 1px solid var(--js-line);
+                background: rgba(20, 20, 22, 0.92); color: #fff; backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            }
+            #JellyShelfPage .js-dirty { margin-right: auto; opacity: 0.85; font-size: 0.92em; }
+        </style>
 
-            bPreview.addEventListener('click', function () {
-                preview.textContent = 'Loading...';
-                post('JellyShelf/Preview', collect()).then(function (items) {
-                    preview.textContent = items.length + ' items\n' + items.map(function (i) { return i.Name + (i.Year ? ' (' + i.Year + ')' : ''); }).join('\n');
-                }, function () { preview.textContent = 'Preview failed. See the server log.'; });
-            });
-            bRefresh.addEventListener('click', function () {
-                save().then(function () { return post('JellyShelf/Refresh?shelfId=' + shelf.Id); }).then(showRefresh, fail);
-            });
-            bRemove.addEventListener('click', function () {
-                if (confirm('Remove this shelf from JellyShelf? The collection itself is kept.')) {
-                    shelves.splice(index, 1);
-                    render();
+        <div data-role="content">
+            <div class="content-primary">
+                <header class="js-hero">
+                    <div class="js-logo" aria-hidden="true">JS</div>
+                    <div class="js-hero-text">
+                        <h1>JellyShelf</h1>
+                        <p>Collections that fill and rotate themselves. Each one is changed in place, so a row pinned in a TV app keeps working.</p>
+                    </div>
+                    <button type="button" class="js-btn primary" id="jsRefreshAll">Refresh all now</button>
+                </header>
+
+                <div id="jsShelves"></div>
+
+                <div class="js-bar">
+                    <span class="js-dirty" id="jsDirty" role="status">Changes save on their own.</span>
+                    <button type="button" class="js-btn primary" id="jsAdd">Add shelf</button>
+                </div>
+            </div>
+        </div>
+
+        <script type="text/javascript">
+            (function () {
+                var pluginId = 'e2d32f39-29cb-401a-a8d1-a4ac0a68eabf';
+                var ZERO = '00000000-0000-0000-0000-000000000000';
+                var page = document.getElementById('JellyShelfPage');
+                function $(id) { return document.getElementById(id); }
+
+                var config = null;
+                var users = [];
+                var libraries = [];
+                var timer = null;
+                var saving = null;
+                var again = false;
+
+                function el(tag, props) {
+                    var e = document.createElement(tag);
+                    Object.keys(props || {}).forEach(function (k) { e[k] = props[k]; });
+                    for (var i = 2; i < arguments.length; i++) {
+                        if (arguments[i] != null) { e.append(arguments[i]); }
+                    }
+                    return e;
                 }
-            });
-            card.collect = collect;
-            return card;
-        }
 
-        function post(path, body) {
-            return ApiClient.ajax({
-                type: 'POST',
-                url: ApiClient.getUrl(path),
-                data: body ? JSON.stringify(body) : undefined,
-                contentType: 'application/json',
-                dataType: 'json'
-            });
-        }
+                function api(path, body) {
+                    return fetch(ApiClient.getUrl(path), {
+                        method: 'POST',
+                        headers: { 'Authorization': 'MediaBrowser Token="' + ApiClient.accessToken() + '"', 'Content-Type': 'application/json' },
+                        body: body ? JSON.stringify(body) : undefined
+                    }).then(function (r) {
+                        if (!r.ok) { throw new Error('The server answered ' + r.status); }
+                        return r.json();
+                    });
+                }
 
-        function render() {
-            var host = page.querySelector('#js-shelves');
-            host.innerHTML = '';
-            shelves.forEach(function (s, i) { host.appendChild(renderShelf(s, i)); });
-        }
+                function dirty() {
+                    $('jsDirty').textContent = 'Saving...';
+                    clearTimeout(timer);
+                    timer = setTimeout(save, 500);
+                }
 
-        function collectAll() {
-            return Array.prototype.map.call(page.querySelectorAll('#js-shelves > fieldset'), function (c) { return c.collect(); });
-        }
+                function save() {
+                    timer = null;
+                    if (saving) { again = true; return Promise.resolve(); }
+                    // The refresh task changes BoxSetId and the last-run numbers while this page is open, so take the server's.
+                    saving = ApiClient.getPluginConfiguration(pluginId).then(function (latest) {
+                        var byId = {};
+                        (latest.Shelves || []).forEach(function (s) { byId[s.Id] = s; });
+                        config.Shelves.forEach(function (s) {
+                            var l = byId[s.Id];
+                            if (l) {
+                                s.BoxSetId = l.BoxSetId;
+                                s.LastRun = l.LastRun;
+                                s.LastAdded = l.LastAdded;
+                                s.LastRemoved = l.LastRemoved;
+                                s.LastTotal = l.LastTotal;
+                            }
+                        });
+                        return ApiClient.updatePluginConfiguration(pluginId, config);
+                    }).then(function () {
+                        $('jsDirty').textContent = 'Saved.';
+                    }).catch(function (err) {
+                        $('jsDirty').textContent = 'Not saved: ' + ((err && err.message) || 'the server did not answer') + '. Change something to try again.';
+                    }).finally(function () {
+                        saving = null;
+                        if (again) { again = false; save(); }
+                    });
+                    return saving;
+                }
 
-        function save() {
-            shelves = collectAll();
-            return ApiClient.getPluginConfiguration(pluginId).then(function (config) {
-                // Keep BoxSetIds the server assigned since this page loaded.
-                var live = {};
-                (config.Shelves || []).forEach(function (s) { live[s.Id] = s; });
-                shelves.forEach(function (s) { if (live[s.Id] && live[s.Id].BoxSetId) { s.BoxSetId = live[s.Id].BoxSetId; } });
-                config.Shelves = shelves;
-                return ApiClient.updatePluginConfiguration(pluginId, config);
-            }).then(function (r) { Dashboard.processPluginConfigurationUpdateResult(r); status('Saved.'); });
-        }
+                function flush() {
+                    clearTimeout(timer);
+                    return save();
+                }
 
-        function showRefresh(results) {
-            status(results.length ? results.map(function (r) { return r.ShelfName + ': +' + r.Added + ' -' + r.Removed + ' (' + r.Total + ' items)'; }).join('\n') : 'Nothing to refresh.');
-        }
+                function field(label, input) {
+                    return el('div', { className: 'js-field' }, el('label', { textContent: label }, input));
+                }
 
-        function fail() { status('Request failed. See the server log.'); }
+                function textInput(obj, key, placeholder) {
+                    var i = el('input', { type: 'text', value: obj[key] == null ? '' : obj[key], placeholder: placeholder || '', autocomplete: 'off' });
+                    i.addEventListener('input', function () { obj[key] = i.value; dirty(); });
+                    return i;
+                }
 
-        function newShelf() {
-            return {
-                Id: crypto.randomUUID(), Name: 'New shelf', Enabled: true, ItemType: 'Movie', Sort: 'Random',
-                Descending: false, MaxItems: 20, RotationDays: 1, UserId: '00000000-0000-0000-0000-000000000000',
-                BoxSetId: '00000000-0000-0000-0000-000000000000',
-                Rule: { Genres: [], ExcludeGenres: [], Tags: [], OfficialRatings: [], Watched: 'Any', FavoritesOnly: false }
-            };
-        }
+                function numInput(obj, key, opts) {
+                    opts = opts || {};
+                    var i = el('input', { type: 'number', min: opts.min == null ? 0 : opts.min, step: opts.step || 1, value: obj[key] == null ? '' : obj[key] });
+                    i.addEventListener('input', function () {
+                        var v = opts.float ? parseFloat(i.value) : parseInt(i.value, 10);
+                        obj[key] = isNaN(v) ? (opts.nullable === false ? 0 : null) : v;
+                        dirty();
+                    });
+                    return i;
+                }
 
-        page.querySelector('#js-add').addEventListener('click', function () { shelves = collectAll(); shelves.push(newShelf()); render(); });
-        page.querySelector('#js-save').addEventListener('click', function () { save().catch(fail); });
-        page.querySelector('#js-refresh-all').addEventListener('click', function () {
-            save().then(function () { return post('JellyShelf/Refresh'); }).then(showRefresh, fail);
-        });
+                function listInput(obj, key, placeholder) {
+                    var i = el('input', { type: 'text', value: (obj[key] || []).join(', '), placeholder: placeholder || '', autocomplete: 'off' });
+                    i.addEventListener('input', function () {
+                        obj[key] = i.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+                        dirty();
+                    });
+                    return i;
+                }
 
-        page.addEventListener('pageshow', function () {
-            Dashboard.showLoadingMsg();
-            Promise.all([ApiClient.getPluginConfiguration(pluginId), ApiClient.getUsers()]).then(function (r) {
-                users = r[1];
-                shelves = (r[0].Shelves || []).map(function (s) { s.Rule = s.Rule || {}; return s; });
-                render();
-                Dashboard.hideLoadingMsg();
-            });
-        });
-    })();
-    </script>
-</div>
+                function selectInput(obj, key, options) {
+                    var s = el('select');
+                    options.forEach(function (o) {
+                        var opt = el('option', { value: o[0], textContent: o[1] });
+                        opt.selected = String(o[0]) === String(obj[key]);
+                        s.append(opt);
+                    });
+                    s.addEventListener('change', function () { obj[key] = s.value; dirty(); });
+                    return s;
+                }
+
+                function tile(obj, key, title, hint, onChange) {
+                    var b = el('button', { type: 'button', className: 'js-tile' },
+                        el('span', { className: 'js-tile-text' }, el('b', { textContent: title }), hint ? el('small', { textContent: hint }) : null),
+                        el('span', { className: 'js-switch' }));
+                    b.setAttribute('role', 'switch');
+                    function paint() { b.setAttribute('aria-checked', obj[key] ? 'true' : 'false'); }
+                    b.addEventListener('click', function () { obj[key] = !obj[key]; paint(); if (onChange) { onChange(); } dirty(); });
+                    paint();
+                    return b;
+                }
+
+                function libraryChips(rule) {
+                    var wrap = el('div', { className: 'js-chips' });
+                    libraries.forEach(function (lib) {
+                        var c = el('button', { type: 'button', className: 'js-chip', textContent: lib.Name });
+                        function paint() { c.setAttribute('aria-pressed', rule.LibraryIds.indexOf(lib.ItemId) >= 0 ? 'true' : 'false'); }
+                        c.addEventListener('click', function () {
+                            var at = rule.LibraryIds.indexOf(lib.ItemId);
+                            if (at >= 0) { rule.LibraryIds.splice(at, 1); } else { rule.LibraryIds.push(lib.ItemId); }
+                            paint(); dirty();
+                        });
+                        paint();
+                        wrap.append(c);
+                    });
+                    return wrap;
+                }
+
+                function statusText(s) {
+                    if (!s.LastRun) { return 'Not refreshed yet. The collection appears after the first refresh.'; }
+                    return 'Last refresh ' + new Date(s.LastRun).toLocaleString() + ': ' + s.LastAdded + ' added, ' + s.LastRemoved + ' removed, ' + s.LastTotal + ' in the collection.';
+                }
+
+                function renderPosters(host, items) {
+                    host.textContent = '';
+                    if (!items.length) { host.append(el('div', { className: 'js-empty', textContent: 'Nothing matches these rules.' })); return; }
+                    host.append(el('p', { className: 'js-hint', textContent: items.length + ' items would be in the collection today.' }));
+                    var grid = el('div', { className: 'js-posters' });
+                    items.forEach(function (i) {
+                        grid.append(el('div', { className: 'js-poster' },
+                            el('img', { loading: 'lazy', alt: '', src: ApiClient.getUrl('Items/' + i.Id + '/Images/Primary', { maxHeight: 300 }) }),
+                            el('span', { textContent: i.Name }),
+                            i.Year ? el('small', { textContent: ' ' + i.Year }) : null));
+                    });
+                    host.append(grid);
+                }
+
+                function renderShelf(shelf) {
+                    var rule = shelf.Rule;
+                    var card = el('section', { className: 'js-card' });
+                    function paintOff() { card.classList.toggle('off', !shelf.Enabled); }
+
+                    var preview = el('div');
+                    var status = el('p', { className: 'js-status', textContent: statusText(shelf) });
+                    var removeBtn = el('button', { type: 'button', className: 'js-btn danger', textContent: 'Remove shelf' });
+                    var previewBtn = el('button', { type: 'button', className: 'js-btn', textContent: 'Preview' });
+                    var refreshBtn = el('button', { type: 'button', className: 'js-btn primary', textContent: 'Refresh now' });
+
+                    card.append(
+                        el('div', { className: 'js-head' },
+                            field('Collection name', textInput(shelf, 'Name', 'Movie night')),
+                            tile(shelf, 'Enabled', 'Enabled', null, paintOff)),
+                        el('div', { className: 'js-fields' },
+                            field('Type', selectInput(shelf, 'ItemType', [['Movie', 'Movies'], ['Series', 'Series']])),
+                            field('Most items', numInput(shelf, 'MaxItems')),
+                            field('Order', selectInput(shelf, 'Sort', [['Random', 'Random, rotating'], ['Title', 'Title'], ['Year', 'Year'], ['DateAdded', 'Date added'], ['CommunityRating', 'Community rating'], ['Runtime', 'Runtime']])),
+                            field('Rotate every (days)', numInput(shelf, 'RotationDays', { min: 1, nullable: false })),
+                            field('Watched state of', selectInput(shelf, 'UserId', [[ZERO, 'All users']].concat(users.map(function (u) { return [u.Id, u.Name]; }))))),
+                        el('div', { className: 'js-tiles' }, tile(shelf, 'Descending', 'Reverse the order', 'Ignored when the order is random.')),
+                        el('div', { className: 'js-sub', textContent: 'Rules' }),
+                        el('div', { className: 'js-fields' },
+                            field('Watched', selectInput(rule, 'Watched', [['Any', 'Any'], ['Unwatched', 'Unwatched'], ['Watched', 'Watched']])),
+                            field('Shortest (minutes)', numInput(rule, 'MinRuntimeMinutes')),
+                            field('Longest (minutes)', numInput(rule, 'MaxRuntimeMinutes')),
+                            field('From year', numInput(rule, 'MinYear')),
+                            field('To year', numInput(rule, 'MaxYear')),
+                            field('Added in the last (days)', numInput(rule, 'AddedWithinDays')),
+                            field('Added more than (days) ago', numInput(rule, 'AddedBeforeDays')),
+                            field('Not played for (days)', numInput(rule, 'NotPlayedForDays')),
+                            field('Lowest rating', numInput(rule, 'MinCommunityRating', { float: true, step: 0.1 })),
+                            field('Highest rating', numInput(rule, 'MaxCommunityRating', { float: true, step: 0.1 })),
+                            field('Genres (any of)', listInput(rule, 'Genres', 'Comedy, Family')),
+                            field('Leave out genres', listInput(rule, 'ExcludeGenres', 'Horror')),
+                            field('Tags (any of)', listInput(rule, 'Tags', 'christmas')),
+                            field('Age ratings (any of)', listInput(rule, 'OfficialRatings', 'PG, PG-13'))),
+                        el('div', { className: 'js-tiles' }, tile(rule, 'FavoritesOnly', 'Favorites only', 'Only items marked as a favorite by the users above.')),
+                        libraries.length ? el('div', { className: 'js-sub', textContent: 'Libraries (none selected means all)' }) : null,
+                        libraries.length ? libraryChips(rule) : null,
+                        el('div', { className: 'js-row' }, previewBtn, refreshBtn, removeBtn),
+                        status,
+                        preview);
+
+                    previewBtn.addEventListener('click', function () {
+                        preview.textContent = 'Loading...';
+                        api('JellyShelf/Preview', shelf).then(function (items) { renderPosters(preview, items); })
+                            .catch(function (e) { preview.textContent = 'Preview failed: ' + e.message; });
+                    });
+                    refreshBtn.addEventListener('click', function () {
+                        refreshBtn.disabled = true;
+                        flush().then(function () { return api('JellyShelf/Refresh?shelfId=' + shelf.Id); })
+                            .then(function () { return ApiClient.getPluginConfiguration(pluginId); })
+                            .then(function (latest) {
+                                var l = (latest.Shelves || []).filter(function (s) { return s.Id === shelf.Id; })[0];
+                                if (l) { ['BoxSetId', 'LastRun', 'LastAdded', 'LastRemoved', 'LastTotal'].forEach(function (k) { shelf[k] = l[k]; }); }
+                                status.textContent = statusText(shelf);
+                            })
+                            .catch(function (e) { status.textContent = 'Refresh failed: ' + e.message; })
+                            .finally(function () { refreshBtn.disabled = false; });
+                    });
+                    var armed = false;
+                    removeBtn.addEventListener('click', function () {
+                        if (!armed) { armed = true; removeBtn.textContent = 'Click again to remove (the collection is kept)'; return; }
+                        config.Shelves.splice(config.Shelves.indexOf(shelf), 1);
+                        render(); dirty();
+                    });
+                    paintOff();
+                    return card;
+                }
+
+                function render() {
+                    var host = $('jsShelves');
+                    host.textContent = '';
+                    if (!config.Shelves.length) {
+                        host.append(el('div', { className: 'js-empty', textContent: 'No shelves yet. Add one, set its rules and press Refresh now. Then pin the collection in your TV app.' }));
+                    }
+                    config.Shelves.forEach(function (s) { host.append(renderShelf(s)); });
+                }
+
+                function newShelf() {
+                    return {
+                        Id: crypto.randomUUID(), Name: 'New shelf', Enabled: true, ItemType: 'Movie', Sort: 'Random',
+                        Descending: false, MaxItems: 20, RotationDays: 1, UserId: ZERO, BoxSetId: ZERO,
+                        Rule: { Watched: 'Any', FavoritesOnly: false, Genres: [], ExcludeGenres: [], Tags: [], OfficialRatings: [], LibraryIds: [] }
+                    };
+                }
+
+                $('jsAdd').addEventListener('click', function () {
+                    config.Shelves.push(newShelf());
+                    render(); dirty();
+                    page.querySelectorAll('.js-card')[config.Shelves.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+                $('jsRefreshAll').addEventListener('click', function () {
+                    var b = $('jsRefreshAll');
+                    b.disabled = true;
+                    $('jsDirty').textContent = 'Refreshing...';
+                    flush().then(function () { return api('JellyShelf/Refresh'); })
+                        .then(function (r) {
+                            $('jsDirty').textContent = 'Refreshed ' + r.length + ' shelves.';
+                            return ApiClient.getPluginConfiguration(pluginId);
+                        })
+                        .then(function (latest) { config = latest; normalize(); render(); })
+                        .catch(function (e) { $('jsDirty').textContent = 'Refresh failed: ' + e.message; })
+                        .finally(function () { b.disabled = false; });
+                });
+
+                function normalize() {
+                    config.Shelves = config.Shelves || [];
+                    config.Shelves.forEach(function (s) {
+                        s.Rule = s.Rule || {};
+                        ['Genres', 'ExcludeGenres', 'Tags', 'OfficialRatings', 'LibraryIds'].forEach(function (k) { s.Rule[k] = s.Rule[k] || []; });
+                    });
+                }
+
+                page.addEventListener('pageshow', function () {
+                    Dashboard.showLoadingMsg();
+                    Promise.all([ApiClient.getPluginConfiguration(pluginId), ApiClient.getUsers(), ApiClient.getVirtualFolders()]).then(function (r) {
+                        config = r[0];
+                        users = r[1] || [];
+                        libraries = (r[2] || []).filter(function (f) { return f.CollectionType === 'movies' || f.CollectionType === 'tvshows' || !f.CollectionType; });
+                        normalize();
+                        render();
+                    }).catch(function () {
+                        $('jsDirty').textContent = 'Could not load the settings. Reload the page.';
+                    }).finally(function () { Dashboard.hideLoadingMsg(); });
+                });
+            })();
+        </script>
+    </div>
 </body>
 </html>
