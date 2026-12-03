@@ -1,0 +1,36 @@
+namespace Jellyfin.Plugin.JellyShelf.Configuration;
+
+public enum ShelfItemType { Movie, Series }
+
+public enum ShelfSort { Random, Title, Year, DateAdded, CommunityRating, Runtime }
+
+public class ShelfDefinition
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    /// <summary>Name of the BoxSet. Used on creation or when adopting an existing BoxSet; later renames are not applied.</summary>
+    public string Name { get; set; } = "New shelf";
+
+    public bool Enabled { get; set; } = true;
+
+    public ShelfItemType ItemType { get; set; } = ShelfItemType.Movie;
+
+    public ShelfRule Rule { get; set; } = new();
+
+    public ShelfSort Sort { get; set; } = ShelfSort.Random;
+
+    /// <summary>Sort descending. Ignored for Random.</summary>
+    public bool Descending { get; set; }
+
+    /// <summary>Max items in the BoxSet. 0 means no cap.</summary>
+    public int MaxItems { get; set; } = 20;
+
+    /// <summary>Random order changes every N days. Minimum 1.</summary>
+    public int RotationDays { get; set; } = 1;
+
+    /// <summary>Empty = evaluate watched state across all users. Otherwise a single user id.</summary>
+    public Guid UserId { get; set; } = Guid.Empty;
+
+    /// <summary>Id of the managed BoxSet. Set by the engine; never change it by hand.</summary>
+    public Guid BoxSetId { get; set; } = Guid.Empty;
+}
