@@ -48,7 +48,7 @@ Commands I still have to run (commit).
 - If the BoxSet is deleted by hand, a new one is created with a new Guid; pins must be redone.
 
 ## Log
-- 2026-12-03 workflows checked against JellyClean/JellyBadge: release replayed locally (zip with dll, meta.json, image; manifest with checksum and sourceUrl OK); build now also runs on development / next: merge development to main, first release
+- 2026-12-03 workflows checked against JellyClean/JellyBadge: release replayed locally (zip with dll, meta.json, image; manifest with checksum and sourceUrl OK); build runs only on push to main (and by hand) / next: merge development to main, first release
 - 2026-12-03 logo: jellyfish filling shelves (docs/logo.svg), used in docs/jellyshelf.png (README banner and plugin image), the config page header, plugin.json imageUrl and the release zip / next: live server check
 - 2026-12-03 README in the style of the other repos, docs/jellyshelf.png (source docs/banner.html) and docs/settings.png / next: live server check, real screenshots
 - 2026-12-03 genre shelves: GenreMatch Any/All (romcom), genre chips from the server, presets (Horror, Romcom, Sci-fi, Family, Action comedy, Documentary); 13 tests pass / next: live server check
