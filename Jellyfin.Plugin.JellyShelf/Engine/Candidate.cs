@@ -14,4 +14,7 @@ public sealed record Candidate(
     bool Watched,
     bool Favorite,
     DateTime? LastPlayed,
-    string? Overview = null);
+    string? Overview = null,
+    string? TvdbId = null,
+    int Score = 0,
+    string? Reason = null);

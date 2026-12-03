@@ -53,6 +53,21 @@ public class ShelfDefinition
     /// <summary>What to do outside the window. Keep leaves the collection as it is; Shrink cuts it to one item. It is never emptied or deleted, because Jellyfin may drop an empty collection and that would break pinned rows.</summary>
     public OffSeason OffSeason { get; set; } = OffSeason.Keep;
 
+    /// <summary>Key of a curated film list (christmas, halloween, ...). Listed films pass the word rule and rank first. Empty = none.</summary>
+    public string SeedList { get; set; } = string.Empty;
+
+    /// <summary>Items that are always on the shelf, listed first, whatever the rules say. They count toward MaxItems.</summary>
+    public List<ShelfPick> IncludeItems { get; set; } = [];
+
+    /// <summary>Items that never go on the shelf. Wins over IncludeItems and over the rules.</summary>
+    public List<ShelfPick> ExcludeItems { get; set; } = [];
+
+    /// <summary>Key of the built-in collection artwork (christmas, halloween, ...). Empty = leave the collection image alone.</summary>
+    public string Artwork { get; set; } = string.Empty;
+
+    /// <summary>The artwork key the engine has already put on the collection. Set by the engine, so it never overwrites an image you changed by hand.</summary>
+    public string ArtworkApplied { get; set; } = string.Empty;
+
     /// <summary>When the engine last refreshed this shelf. Set by the engine.</summary>
     public DateTime? LastRun { get; set; }
 

@@ -35,8 +35,12 @@ public class ShelfRule
 
     public List<string> Tags { get; set; } = new();
 
-    /// <summary>The title, a tag or the plot summary must mention at least one of these words (any case). Empty = no check.</summary>
+    /// <summary>Words that count when they start a word in the title or in a tag (any case). Strong evidence.</summary>
     public List<string> TitleContains { get; set; } = new();
+
+    /// <summary>Words that count when they start a word in the plot summary. Weaker evidence, so keep them specific.
+    /// An item passes when it hits TitleContains or PlotContains. Both empty = no check.</summary>
+    public List<string> PlotContains { get; set; } = new();
 
     /// <summary>Official ratings such as PG-13. Empty = any.</summary>
     public List<string> OfficialRatings { get; set; } = new();

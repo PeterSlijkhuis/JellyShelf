@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Configuration\*.html" />
+    <EmbeddedResource Include="Artwork\*.jpg" />
   </ItemGroup>
 
 </Project>

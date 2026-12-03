@@ -108,6 +108,14 @@
             #JellyShelfPage .js-chips { display: flex; gap: 0.45em; flex-wrap: wrap; }
             #JellyShelfPage .js-chip { min-height: 40px; padding: 0.4em 1em; border-radius: 999px; border: 1px solid var(--js-line); background: transparent; color: inherit; font: inherit; cursor: pointer; }
             #JellyShelfPage .js-chip[aria-pressed="true"] { border-color: var(--js-accent); background: rgba(0, 164, 220, 0.16); }
+            #JellyShelfPage .js-pick { position: relative; margin-bottom: 1em; }
+            #JellyShelfPage .js-pick > input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0.55em 0.8em; border-radius: var(--js-radius-sm); border: 1px solid var(--js-field-line); background: var(--js-field); color: var(--js-ink); font: inherit; color-scheme: light dark; }
+            #JellyShelfPage .js-pick > input:focus-visible { outline: 2px solid var(--js-accent); outline-offset: 1px; border-color: var(--js-accent); }
+            #JellyShelfPage .js-results { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin-top: 4px; max-height: 260px; overflow: auto; background: var(--js-pop); color: var(--js-ink); border: 1px solid var(--js-field-line); border-radius: var(--js-radius-sm); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+            #JellyShelfPage .js-results button { display: block; width: 100%; min-height: 40px; padding: 0.5em 0.9em; text-align: left; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+            #JellyShelfPage .js-results button:hover, #JellyShelfPage .js-results button:focus-visible { background: rgba(0, 164, 220, 0.18); outline: none; }
+            #JellyShelfPage .js-results .js-none { padding: 0.7em 0.9em; opacity: 0.7; }
+            #JellyShelfPage .js-chip.js-picked::after { content: " \00d7"; opacity: 0.7; }
             #JellyShelfPage .js-row { display: flex; gap: 0.6em; align-items: center; flex-wrap: wrap; margin-top: 1.2em; padding-top: 1.2em; border-top: 1px solid var(--js-line); }
             #JellyShelfPage .js-btn {
                 min-height: 44px; padding: 0.6em 1.1em; border-radius: var(--js-radius-sm); border: 1px solid var(--js-line); font: inherit; font-weight: 600;
@@ -120,6 +128,10 @@
             #JellyShelfPage .js-posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.8em; margin-top: 0.8em; }
             #JellyShelfPage .js-poster { font-size: 0.82em; line-height: 1.3; }
             #JellyShelfPage .js-poster img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; background: rgba(128, 128, 128, 0.2); display: block; margin-bottom: 0.35em; }
+            #JellyShelfPage .js-why { display: block; opacity: 0.85; color: var(--js-accent); }
+            #JellyShelfPage .js-minis { display: flex; gap: 0.3em; margin-top: 0.3em; }
+            #JellyShelfPage .js-mini { min-height: 32px; padding: 0.2em 0.7em; border-radius: 999px; border: 1px solid var(--js-line); background: transparent; color: inherit; font: inherit; font-size: 0.9em; cursor: pointer; }
+            #JellyShelfPage .js-mini:hover, #JellyShelfPage .js-mini:focus-visible { border-color: var(--js-accent); outline: none; }
             #JellyShelfPage .js-poster small { opacity: 0.68; }
             #JellyShelfPage .js-bar {
                 position: sticky; bottom: 1em; z-index: 4; display: flex; gap: 0.7em; align-items: center; justify-content: flex-end; flex-wrap: wrap;
@@ -180,25 +192,31 @@
 
                 var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-                // One click sets up a whole shelf to the same standard: Movies, 20 items, random, rotating daily, any watched state.
-                // "words" are matched in the title, a tag or the plot summary, so it works in libraries without tags.
-                // A film whose title and plot never mention the season will not match: tag it in Jellyfin to add it.
+                // One click sets up a whole shelf to the same standard: Movies, 20 items, random, rotating daily, any watched state, plus its artwork.
+                // "title" words count in the title or a tag (strong). "plot" words count in the plot summary (weak, so only specific ones).
+                // Works in libraries without tags. A film whose title and plot never mention the season will not match: tag it in Jellyfin to add it.
                 var PRESETS = [
-                    { label: 'Christmas', name: 'Christmas and winter', words: ['Christmas', 'Xmas', 'Santa Claus', 'North Pole', 'Nativity', 'New Year', 'Winter', 'Snow', 'Blizzard', 'Frozen', 'Frost', 'Freezing', 'Cold', 'Sleigh', 'Arctic', 'Ice Age'], from: [12, 1], to: [1, 6] },
-                    { label: 'Halloween', name: 'Halloween', words: ['Halloween', 'Trick or treat', 'Trick-or-treat'], from: [10, 1], to: [10, 31] },
-                    { label: 'Thanksgiving', name: 'Thanksgiving', words: ['Thanksgiving'], from: [11, 1], to: [11, 30] },
-                    { label: 'Valentine', name: 'Valentine', words: ['Valentine'], from: [2, 1], to: [2, 14] },
-                    { label: 'New Year', name: 'New Year', words: ['New Year'], from: [12, 26], to: [1, 3] },
-                    { label: 'Horror', name: 'Horror night', genres: ['Horror'], match: 'Any' },
-                    { label: 'Romcom', name: 'Romcom', genres: ['Romance', 'Comedy'], match: 'All' },
-                    { label: 'Sci-fi', name: 'Sci-fi', genres: ['Science Fiction'], match: 'Any' },
-                    { label: 'Family', name: 'Family night', genres: ['Family', 'Animation'], match: 'Any' },
-                    { label: 'Action comedy', name: 'Action comedy', genres: ['Action', 'Comedy'], match: 'All' },
-                    { label: 'Documentary', name: 'Documentaries', genres: ['Documentary'], match: 'Any' }
+                    { label: 'Christmas', name: 'Christmas and winter', art: 'christmas', from: [12, 1], to: [1, 6],
+                      title: ['Christmas', 'Xmas', 'Santa Claus', 'Santa Clause', "Santa's", 'Noel', 'Nativity', 'Grinch', 'Jingle', 'Snowman', 'Snow Day', 'Snowed In', 'Winter Wonderland', 'Winter Holiday', 'Frozen', 'Blizzard', 'Sleigh', 'Reindeer'],
+                      plot: ['Christmas', 'Xmas', 'Santa Claus', 'North Pole'] },
+                    { label: 'Halloween', name: 'Halloween', art: 'halloween', from: [10, 1], to: [10, 31],
+                      title: ['Halloween', "Trick 'r Treat", 'Trick or treat', 'Trick-or-treat', 'Hocus Pocus'], plot: ['Halloween', 'Trick or treat', 'Trick-or-treat', 'Samhain'] },
+                    { label: 'Thanksgiving', name: 'Thanksgiving', art: 'thanksgiving', from: [11, 1], to: [11, 30],
+                      title: ['Thanksgiving'], plot: ['Thanksgiving'] },
+                    { label: 'Valentine', name: 'Valentine', art: 'valentine', from: [2, 1], to: [2, 14],
+                      title: ["Valentine's", 'Valentine\u2019s', 'Valentines', 'My Bloody Valentine'], plot: ["Valentine's Day", '\u0056alentine\u2019s Day', 'Valentines Day'] },
+                    { label: 'New Year', name: 'New Year', art: 'newyear', from: [12, 26], to: [1, 3],
+                      title: ['New Year', 'Nouvel An', 'Auld Lang Syne'], plot: ["New Year's Eve", 'New Year\u2019s Eve', 'New Years Eve', "New Year's Day", 'New Year\u2019s Day'] },
+                    { label: 'Horror', name: 'Horror night', art: 'horror', genres: ['Horror'], match: 'Any' },
+                    { label: 'Romcom', name: 'Romcom', art: 'romcom', genres: ['Romance', 'Comedy'], match: 'All' },
+                    { label: 'Sci-fi', name: 'Sci-fi', art: 'scifi', genres: ['Science Fiction'], match: 'Any' },
+                    { label: 'Family', name: 'Family night', art: 'family', genres: ['Family', 'Animation'], match: 'Any' },
+                    { label: 'Action comedy', name: 'Action comedy', art: 'actioncomedy', genres: ['Action', 'Comedy'], match: 'All' },
+                    { label: 'Documentary', name: 'Documentaries', art: 'documentary', genres: ['Documentary'], match: 'Any' }
                 ];
 
                 function blankRule(libraryIds) {
-                    return { Watched: 'Any', FavoritesOnly: false, GenreMatch: 'Any', Genres: [], ExcludeGenres: [], Tags: [], OfficialRatings: [], TitleContains: [], LibraryIds: libraryIds || [] };
+                    return { Watched: 'Any', FavoritesOnly: false, GenreMatch: 'Any', Genres: [], ExcludeGenres: [], Tags: [], OfficialRatings: [], TitleContains: [], PlotContains: [], LibraryIds: libraryIds || [] };
                 }
 
                 function applyPreset(shelf, p) {
@@ -209,7 +227,10 @@
                     shelf.OffSeason = 'Keep';
                     shelf.SeasonStartMonth = p.from ? p.from[0] : null; shelf.SeasonStartDay = p.from ? p.from[1] : null;
                     shelf.SeasonEndMonth = p.to ? p.to[0] : null; shelf.SeasonEndDay = p.to ? p.to[1] : null;
-                    shelf.Rule.TitleContains = (p.words || []).slice();
+                    shelf.Artwork = p.art || '';
+                    shelf.SeedList = p.title ? p.art : '';
+                    shelf.Rule.TitleContains = (p.title || []).slice();
+                    shelf.Rule.PlotContains = (p.plot || []).slice();
                     shelf.Rule.Genres = (p.genres || []).slice();
                     shelf.Rule.GenreMatch = p.match || 'Any';
                 }
@@ -246,23 +267,38 @@
                     timer = setTimeout(save, 500);
                 }
 
+                // Always read the settings fresh from the server. ApiClient.getPluginConfiguration can answer from the browser's cache,
+                // which is why a refresh used to show only after reloading the page.
+                function loadConfig() {
+                    return fetch(ApiClient.getUrl('Plugins/' + pluginId + '/Configuration', { _: Date.now() }), {
+                        cache: 'no-store',
+                        headers: { 'Authorization': 'MediaBrowser Token="' + ApiClient.accessToken() + '"' }
+                    }).then(function (r) {
+                        if (!r.ok) { throw new Error('The server answered ' + r.status); }
+                        return r.json();
+                    });
+                }
+
+                // The server fills these while this page is open (refresh button, the daily task). Copy them in and repaint the status lines.
+                var SERVER_KEYS = ['BoxSetId', 'ArtworkApplied', 'LastRun', 'LastAdded', 'LastRemoved', 'LastTotal'];
+                var statusLines = {};
+                function syncServer(latest) {
+                    var byId = {};
+                    (latest.Shelves || []).forEach(function (s) { byId[s.Id] = s; });
+                    config.Shelves.forEach(function (s) {
+                        var l = byId[s.Id];
+                        if (!l) { return; }
+                        SERVER_KEYS.forEach(function (k) { s[k] = l[k]; });
+                        if (statusLines[s.Id]) { statusLines[s.Id].textContent = statusText(s); }
+                    });
+                    return latest;
+                }
+
                 function save() {
                     timer = null;
                     if (saving) { again = true; return Promise.resolve(); }
-                    // The refresh task changes BoxSetId and the last-run numbers while this page is open, so take the server's.
-                    saving = ApiClient.getPluginConfiguration(pluginId).then(function (latest) {
-                        var byId = {};
-                        (latest.Shelves || []).forEach(function (s) { byId[s.Id] = s; });
-                        config.Shelves.forEach(function (s) {
-                            var l = byId[s.Id];
-                            if (l) {
-                                s.BoxSetId = l.BoxSetId;
-                                s.LastRun = l.LastRun;
-                                s.LastAdded = l.LastAdded;
-                                s.LastRemoved = l.LastRemoved;
-                                s.LastTotal = l.LastTotal;
-                            }
-                        });
+                    saving = loadConfig().then(function (latest) {
+                        syncServer(latest);
                         return ApiClient.updatePluginConfiguration(pluginId, config);
                     }).then(function () {
                         $('jsDirty').textContent = 'Saved.';
@@ -384,6 +420,19 @@
 
                 // ---- sections of one shelf ----
 
+                var ARTWORK = [['', 'Leave the image alone'], ['christmas', 'Christmas and winter'], ['halloween', 'Halloween'], ['thanksgiving', 'Thanksgiving'], ['valentine', 'Valentine'], ['newyear', 'New Year'],
+                    ['horror', 'Horror'], ['romcom', 'Romcom'], ['scifi', 'Sci-fi'], ['family', 'Family'], ['actioncomedy', 'Action comedy'], ['documentary', 'Documentary']];
+
+                // The image goes on the collection once per choice. It changes only the picture, never the collection, so pinned rows stay.
+                function artworkField(shelf) {
+                    var sel = selectInput(shelf, 'Artwork', ARTWORK);
+                    var img = el('img', { alt: '', style: 'width:54px;height:81px;object-fit:cover;border-radius:6px;flex:none' });
+                    function paint() { img.hidden = !shelf.Artwork; if (shelf.Artwork) { img.src = ApiClient.getUrl('JellyShelf/Artwork/' + shelf.Artwork); } }
+                    sel.addEventListener('change', paint);
+                    paint();
+                    return field('Collection image', el('div', { className: 'js-range' }, sel, img));
+                }
+
                 function selectionSection(shelf) {
                     return el('div', null,
                         el('div', { className: 'js-fields' },
@@ -391,6 +440,7 @@
                             field('Most items', numInput(shelf, 'MaxItems')),
                             field('Order', selectInput(shelf, 'Sort', [['Random', 'Random, rotating'], ['Title', 'Title'], ['Year', 'Year'], ['DateAdded', 'Date added'], ['CommunityRating', 'Community rating'], ['Runtime', 'Runtime']])),
                             field('Rotate every (days)', numInput(shelf, 'RotationDays', { min: 1, nullable: false })),
+                            artworkField(shelf),
                             field('Watched state of', selectInput(shelf, 'UserId', [[ZERO, 'All users']].concat(users.map(function (u) { return [u.Id, u.Name]; }))))),
                         el('div', { className: 'js-tiles' }, tile(shelf, 'Descending', 'Reverse the order', 'Ignored when the order is random.')));
                 }
@@ -410,12 +460,78 @@
                             field('Rating', numInput(rule, 'MinCommunityRating', { float: true, step: 0.1, label: 'Lowest rating', placeholder: 'Lowest' }), numInput(rule, 'MaxCommunityRating', { float: true, step: 0.1, label: 'Highest rating', placeholder: 'Highest' })),
                             field('Added to library (days ago)', numInput(rule, 'AddedWithinDays', { label: 'Added within the last days', placeholder: 'Within' }), numInput(rule, 'AddedBeforeDays', { label: 'Added more than days ago', placeholder: 'Older than' })),
                             field('Not played for (days)', numInput(rule, 'NotPlayedForDays', { placeholder: 'Any time' })),
-                            field('Title, tag or plot mentions (any of)', listInput(rule, 'TitleContains', 'Christmas, Santa Claus')),
+                            field('Title or tag mentions (any of)', listInput(rule, 'TitleContains', 'Christmas, Santa')),
+                            field('Plot mentions (any of)', listInput(rule, 'PlotContains', 'Christmas, Santa Claus')),
                             field('Tags (any of)', listInput(rule, 'Tags', 'christmas')),
                             field('Age ratings (any of)', listInput(rule, 'OfficialRatings', 'PG, PG-13')),
                             field('Leave out genres', listInput(rule, 'ExcludeGenres', 'Horror'))),
                         el('div', { className: 'js-tiles' }, tile(rule, 'FavoritesOnly', 'Favorites only', 'Only items marked as a favorite by the users above.')),
                         libs);
+                }
+
+                // Search-as-you-type picker over a list of {Id, Name, Year}. Click a chip to remove it.
+                function pickerField(shelf, key, label, placeholder) {
+                    var box = el('div', { className: 'js-pick' });
+                    var input = el('input', { type: 'text', placeholder: placeholder, autocomplete: 'off', ariaLabel: label });
+                    var results = el('div', { className: 'js-results', hidden: true });
+                    var chips = el('div', { className: 'js-chips', role: 'group', ariaLabel: label + ' list' });
+                    var timer = null;
+                    var seq = 0;
+
+                    function title(p) { return p.Name + (p.Year ? ' (' + p.Year + ')' : ''); }
+                    function paintChips() {
+                        chips.textContent = '';
+                        shelf[key].forEach(function (p) {
+                            var c = el('button', { type: 'button', className: 'js-chip js-picked', textContent: title(p), title: 'Remove' });
+                            c.addEventListener('click', function () {
+                                shelf[key] = shelf[key].filter(function (x) { return x.Id !== p.Id; });
+                                paintChips(); dirty();
+                            });
+                            chips.append(c);
+                        });
+                    }
+                    function close() { results.hidden = true; results.textContent = ''; }
+                    function add(p) {
+                        if (!shelf[key].some(function (x) { return x.Id === p.Id; })) { shelf[key].push({ Id: p.Id, Name: p.Name, Year: p.Year }); }
+                        input.value = ''; close(); paintChips(); dirty();
+                    }
+                    input.addEventListener('input', function () {
+                        clearTimeout(timer);
+                        var q = input.value.trim();
+                        if (!q) { close(); return; }
+                        timer = setTimeout(function () {
+                            var mine = ++seq;
+                            fetch(ApiClient.getUrl('JellyShelf/Search', { q: q, type: shelf.ItemType }), {
+                                headers: { 'Authorization': 'MediaBrowser Token="' + ApiClient.accessToken() + '"' }
+                            }).then(function (r) {
+                                if (!r.ok) { throw new Error('The server answered ' + r.status); }
+                                return r.json();
+                            }).then(function (found) {
+                                if (mine !== seq) { return; }
+                                results.textContent = '';
+                                if (!found.length) { results.append(el('div', { className: 'js-none', textContent: 'No titles found.' })); }
+                                found.forEach(function (p) {
+                                    var b = el('button', { type: 'button', textContent: title(p) });
+                                    b.addEventListener('click', function () { add(p); });
+                                    results.append(b);
+                                });
+                                results.hidden = false;
+                            }).catch(function (e) { results.textContent = ''; results.append(el('div', { className: 'js-none', textContent: 'Search failed: ' + e.message })); results.hidden = false; });
+                        }, 250);
+                    });
+                    input.addEventListener('keydown', function (e) { if (e.key === 'Escape') { close(); } });
+                    document.addEventListener('click', function (e) { if (!box.contains(e.target)) { close(); } });
+                    paintChips();
+                    box.append(input, results, chips);
+                    return box;
+                }
+
+                function pickSection(shelf) {
+                    return el('div', null,
+                        el('div', { className: 'js-label', textContent: 'Always include' }),
+                        pickerField(shelf, 'IncludeItems', 'Always include', 'Search a title to always show on this shelf'),
+                        el('div', { className: 'js-label', textContent: 'Never include' }),
+                        pickerField(shelf, 'ExcludeItems', 'Never include', 'Search a title to keep off this shelf'));
                 }
 
                 function genreSection(shelf) {
@@ -448,16 +564,30 @@
                     return 'Last refresh ' + new Date(s.LastRun).toLocaleString() + ': ' + s.LastAdded + ' added, ' + s.LastRemoved + ' removed, ' + s.LastTotal + ' in the collection.';
                 }
 
-                function renderPosters(host, items) {
+                var wantPreview = {};
+
+                function pickFrom(shelf, key, other, i) {
+                    shelf[other] = shelf[other].filter(function (x) { return x.Id !== i.Id; });
+                    if (!shelf[key].some(function (x) { return x.Id === i.Id; })) { shelf[key].push({ Id: i.Id, Name: i.Name, Year: i.Year }); }
+                }
+
+                // Each poster says why it is in, and can be pinned or kept out with one click.
+                function renderPosters(host, items, shelf, rerun) {
                     host.textContent = '';
                     if (!items.length) { host.append(el('div', { className: 'js-empty', textContent: 'Nothing matches these rules.' })); return; }
                     host.append(el('p', { className: 'js-hint', textContent: items.length + ' items would be in the collection today.' }));
                     var grid = el('div', { className: 'js-posters' });
                     items.forEach(function (i) {
+                        var pinBtn = el('button', { type: 'button', className: 'js-mini', textContent: 'Pin', title: 'Always include' });
+                        var outBtn = el('button', { type: 'button', className: 'js-mini', textContent: 'Exclude', title: 'Never include' });
+                        pinBtn.addEventListener('click', function () { pickFrom(shelf, 'IncludeItems', 'ExcludeItems', i); dirty(); render(); });
+                        outBtn.addEventListener('click', function () { pickFrom(shelf, 'ExcludeItems', 'IncludeItems', i); dirty(); render(); });
                         grid.append(el('div', { className: 'js-poster' },
                             el('img', { loading: 'lazy', alt: '', src: ApiClient.getUrl('Items/' + i.Id + '/Images/Primary', { maxHeight: 300 }) }),
                             el('span', { textContent: i.Name }),
-                            i.Year ? el('small', { textContent: ' ' + i.Year }) : null));
+                            i.Year ? el('small', { textContent: ' ' + i.Year }) : null,
+                            i.Reason ? el('small', { className: 'js-why', textContent: i.Reason }) : null,
+                            el('div', { className: 'js-minis' }, i.Reason === 'Pinned' ? null : pinBtn, outBtn)));
                     });
                     host.append(grid);
                 }
@@ -467,6 +597,8 @@
                     var meta = el('div', { className: 'js-meta' });
                     var preview = el('div');
                     var status = el('p', { className: 'js-status', textContent: statusText(shelf) });
+                    statusLines[shelf.Id] = status;
+                    var previewShown = false;
                     var previewBtn = el('button', { type: 'button', className: 'js-btn', textContent: 'Preview' });
                     var refreshBtn = el('button', { type: 'button', className: 'js-btn primary', textContent: 'Refresh now' });
                     var removeBtn = el('button', { type: 'button', className: 'js-btn danger', textContent: 'Remove shelf' });
@@ -493,6 +625,7 @@
                         quick,
                         section('Selection', null, index === 0, selectionSection(shelf)),
                         section('Rules', null, index === 0, rulesSection(shelf)),
+                        section('Hand-picked', shelf.IncludeItems.length + shelf.ExcludeItems.length ? shelf.IncludeItems.length + ' in, ' + shelf.ExcludeItems.length + ' out' : 'optional', shelf.IncludeItems.length + shelf.ExcludeItems.length > 0, pickSection(shelf)),
                         section('Genres', shelf.Rule.Genres.length ? shelf.Rule.Genres.join(', ') : null, index === 0 || shelf.Rule.Genres.length > 0, genreSection(shelf)),
                         section('Season', seasonText(shelf) || 'optional', seasonText(shelf) !== '', seasonSection(shelf)),
                         el('div', { className: 'js-row' }, previewBtn, refreshBtn, removeBtn),
@@ -501,22 +634,33 @@
 
                     ['input', 'change', 'click'].forEach(function (ev) { card.addEventListener(ev, paintMeta); });
 
-                    previewBtn.addEventListener('click', function () {
+                    function runPreview() {
+                        previewShown = true;
+                        wantPreview[shelf.Id] = true;
                         preview.textContent = 'Loading...';
-                        api('JellyShelf/Preview', shelf).then(function (items) { renderPosters(preview, items); })
+                        return api('JellyShelf/Preview', shelf).then(function (items) { renderPosters(preview, items, shelf, runPreview); })
                             .catch(function (e) { preview.textContent = 'Preview failed: ' + e.message; });
-                    });
+                    }
+                    previewBtn.addEventListener('click', runPreview);
                     refreshBtn.addEventListener('click', function () {
                         refreshBtn.disabled = true;
+                        refreshBtn.textContent = 'Refreshing...';
+                        status.textContent = 'Refreshing...';
                         flush().then(function () { return api('JellyShelf/Refresh?shelfId=' + shelf.Id); })
-                            .then(function () { return ApiClient.getPluginConfiguration(pluginId); })
-                            .then(function (latest) {
-                                var l = (latest.Shelves || []).filter(function (s) { return s.Id === shelf.Id; })[0];
-                                if (l) { ['BoxSetId', 'LastRun', 'LastAdded', 'LastRemoved', 'LastTotal'].forEach(function (k) { shelf[k] = l[k]; }); }
-                                status.textContent = statusText(shelf);
+                            .then(function (results) {
+                                var r = results[0];
+                                // Show the numbers at once, then let the server's copy take over.
+                                if (r) {
+                                    shelf.LastRun = new Date().toISOString(); shelf.LastAdded = r.Added; shelf.LastRemoved = r.Removed; shelf.LastTotal = r.Total;
+                                    status.textContent = statusText(shelf);
+                                } else {
+                                    status.textContent = 'Nothing was refreshed. The shelf is paused or outside its season with no collection yet.';
+                                }
+                                return loadConfig().then(syncServer);
                             })
+                            .then(function () { if (previewShown) { return runPreview(); } })
                             .catch(function (e) { status.textContent = 'Refresh failed: ' + e.message; })
-                            .finally(function () { refreshBtn.disabled = false; });
+                            .finally(function () { refreshBtn.disabled = false; refreshBtn.textContent = 'Refresh now'; });
                     });
                     var armed = false;
                     removeBtn.addEventListener('click', function () {
@@ -525,10 +669,12 @@
                         render(); dirty();
                     });
                     paintMeta();
+                    if (wantPreview[shelf.Id]) { runPreview(); }
                     return card;
                 }
 
                 function render() {
+                    statusLines = {};
                     var host = $('jsShelves');
                     host.textContent = '';
                     if (!config.Shelves.length) {
@@ -540,7 +686,7 @@
                 function newShelf() {
                     return {
                         Id: crypto.randomUUID(), Name: 'New shelf', Enabled: true, ItemType: 'Movie', Sort: 'Random',
-                        Descending: false, MaxItems: 20, RotationDays: 1, UserId: ZERO, BoxSetId: ZERO, OffSeason: 'Keep',
+                        Descending: false, MaxItems: 20, RotationDays: 1, UserId: ZERO, BoxSetId: ZERO, OffSeason: 'Keep', Artwork: '', ArtworkApplied: '', IncludeItems: [], ExcludeItems: [], SeedList: '',
                         Rule: blankRule()
                     };
                 }
@@ -557,26 +703,40 @@
                     $('jsDirty').textContent = 'Refreshing...';
                     flush().then(function () { return api('JellyShelf/Refresh'); })
                         .then(function (r) {
-                            $('jsDirty').textContent = 'Refreshed ' + r.length + ' shelves.';
-                            return ApiClient.getPluginConfiguration(pluginId);
+                            var added = 0, removed = 0;
+                            r.forEach(function (x) { added += x.Added; removed += x.Removed; });
+                            $('jsDirty').textContent = 'Refreshed ' + r.length + (r.length === 1 ? ' shelf: ' : ' shelves: ') + added + ' added, ' + removed + ' removed.';
+                            return loadConfig().then(syncServer);
                         })
-                        .then(function (latest) { config = latest; normalize(); render(); })
                         .catch(function (e) { $('jsDirty').textContent = 'Refresh failed: ' + e.message; })
                         .finally(function () { b.disabled = false; });
                 });
+
+                // The daily task and other admins change the numbers too, so look again now and then while the page is open and idle.
+                var poll = null;
+                function startPolling() {
+                    stopPolling();
+                    poll = setInterval(function () {
+                        if (document.hidden || saving || timer || !config) { return; }
+                        loadConfig().then(syncServer).catch(function () { });
+                    }, 15000);
+                }
+                function stopPolling() { clearInterval(poll); poll = null; }
+                page.addEventListener('pagehide', stopPolling);
+                page.addEventListener('viewbeforehide', stopPolling);
 
                 function normalize() {
                     config.Shelves = config.Shelves || [];
                     config.Shelves.forEach(function (s) {
                         s.Rule = s.Rule || {};
-                        ['Genres', 'ExcludeGenres', 'Tags', 'OfficialRatings', 'TitleContains', 'LibraryIds'].forEach(function (k) { s.Rule[k] = s.Rule[k] || []; });
+                        ['Genres', 'ExcludeGenres', 'Tags', 'OfficialRatings', 'TitleContains', 'PlotContains', 'LibraryIds'].forEach(function (k) { s.Rule[k] = s.Rule[k] || []; });
                     });
                 }
 
                 page.addEventListener('pageshow', function () {
                     detectTheme();
                     Dashboard.showLoadingMsg();
-                    Promise.all([ApiClient.getPluginConfiguration(pluginId), ApiClient.getUsers(), ApiClient.getVirtualFolders(),
+                    Promise.all([loadConfig(), ApiClient.getUsers(), ApiClient.getVirtualFolders(),
                         ApiClient.getJSON(ApiClient.getUrl('Genres', { userId: ApiClient.getCurrentUserId(), includeItemTypes: 'Movie,Series', sortBy: 'SortName' })).catch(function () { return { Items: [] }; })]).then(function (r) {
                         config = r[0];
                         users = r[1] || [];
@@ -584,6 +744,7 @@
                         genres = ((r[3] && r[3].Items) || []).map(function (g) { return g.Name; });
                         normalize();
                         render();
+                        startPolling();
                     }).catch(function () {
                         $('jsDirty').textContent = 'Could not load the settings. Reload the page.';
                     }).finally(function () { Dashboard.hideLoadingMsg(); });
