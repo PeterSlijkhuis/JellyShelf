@@ -13,17 +13,17 @@ Plugin that keeps native Jellyfin Collections filled and rotated from rules, in 
 ## Next
 - [ ] Verify BoxSet create/add/remove behavior and Guid stability against a live server
 - [ ] Verify the config page renders and saves
-- [ ] Add docs/ screenshot and README in the other plugins' style
+- [ ] Replace docs/settings.png (stubbed render) with a real screenshot from a live server
 
 ## Waiting on me
 Commands I still have to run (commit).
-- [ ] Apply and commit the seasonal patch on development (see thread for commands)
+- [ ] Nothing pending
 - [ ] Provide a test Jellyfin server or run one in Docker
 
 ## Last verification
 - 2026-12-03 dotnet build (Jellyfin 12.2.0): succeeded, 0 warnings (warnings are errors)
 - 2026-12-03 config page JS: node --check OK; rendered with stubbed ApiClient in headless Chromium, layout matches other Jelly plugins
-- 2026-12-03 dotnet test: 12 passed (rules, title match, rotation, sort/cap, diff, season window)
+- 2026-12-03 dotnet test: 13 passed (rules, genre any/all, title match, rotation, sort/cap, diff, season window)
 - Not run: anything against a live Jellyfin server (none available); config page never loaded in a browser
 
 ## Decisions
@@ -47,6 +47,8 @@ Commands I still have to run (commit).
 - If the BoxSet is deleted by hand, a new one is created with a new Guid; pins must be redone.
 
 ## Log
+- 2026-12-03 README in the style of the other repos, docs/banner.png (source docs/banner.html) and docs/settings.png / next: live server check, real screenshots
+- 2026-12-03 genre shelves: GenreMatch Any/All (romcom), genre chips from the server, presets (Horror, Romcom, Sci-fi, Family, Action comedy, Documentary); 13 tests pass / next: live server check
 - 2026-12-03 added seasonal shelves (yearly window, wraps new year, Keep or Shrink off season, presets in UI) and a title-contains rule; 12 tests pass / next: live server check
 - 2026-12-03 restyled config page to match JellyClean/JellyBadge; added library filter, in-place rename, last-run status, poster preview, build/release workflows, plugin.json, Directory.Build.props, editorconfig, license / next: live server check
 - 2026-12-03 scaffolded plugin, engine, task, API, config page, tests, docs / next: live server check

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- Source for banner.png. Render at 1280x720 (e.g. a headless browser screenshot). -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; }
+  body {
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    background:
+      radial-gradient(circle at 18% 30%, rgba(170, 92, 195, .55), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(0, 164, 220, .45), transparent 45%),
+      linear-gradient(135deg, #0d0b24 0%, #1b1240 55%, #0a1f3a 100%);
+    color: #fff; display: flex; align-items: center; gap: 56px; padding: 0 96px; box-sizing: border-box;
+  }
+  h1 { font-size: 112px; font-weight: 800; margin: 0; line-height: 1; letter-spacing: -2px; }
+  h1 span { background: linear-gradient(90deg, #c77dff, #3cc8f5); -webkit-background-clip: text; color: transparent; }
+  p { font-size: 34px; font-weight: 500; margin: 22px 0 34px; color: #d9d4f5; }
+  .chips { display: flex; gap: 14px; }
+  .chip { font-size: 22px; font-weight: 500; padding: 8px 22px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); }
+  .rows { display: flex; flex-direction: column; gap: 22px; margin-left: auto; transform: rotate(-4deg); }
+  .row { display: flex; gap: 14px; }
+  .row:nth-child(2) { margin-left: 60px; }
+  .p { width: 96px; height: 144px; border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.35); }
+</style>
+</head>
+<body>
+  <div>
+    <h1>Jelly<span>Shelf</span></h1>
+    <p>Collections that fill and rotate themselves.</p>
+    <div class="chips"><span class="chip">Pin-safe</span><span class="chip">Seasonal</span><span class="chip">Server-side</span></div>
+  </div>
+  <div class="rows">
+    <div class="row"><div class="p" style="background:linear-gradient(160deg,#aa5cc3,#5b2d7a)"></div><div class="p" style="background:linear-gradient(160deg,#00a4dc,#0b5a7a)"></div><div class="p" style="background:linear-gradient(160deg,#e6a700,#8a5d00)"></div></div>
+    <div class="row"><div class="p" style="background:linear-gradient(160deg,#e05a5a,#7a2424)"></div><div class="p" style="background:linear-gradient(160deg,#66bb6a,#2c6b30)"></div><div class="p" style="background:linear-gradient(160deg,#aa5cc3,#00a4dc)"></div></div>
+    <div class="row"><div class="p" style="background:linear-gradient(160deg,#00a4dc,#aa5cc3)"></div><div class="p" style="background:linear-gradient(160deg,#c77dff,#3d2a7a)"></div><div class="p" style="background:linear-gradient(160deg,#3cc8f5,#10456a)"></div></div>
+  </div>
+</body>
+</html>

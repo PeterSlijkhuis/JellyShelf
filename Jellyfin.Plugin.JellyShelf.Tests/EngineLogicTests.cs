@@ -108,4 +108,16 @@ public class EngineLogicTests
         Assert.False(Season.IsActive(oct, new DateOnly(2026, 11, 1)));
         Assert.True(Season.IsActive(new ShelfDefinition(), new DateOnly(2026, 6, 1)));
     }
+
+    [Fact]
+    public void Genre_all_needs_every_genre_any_needs_one()
+    {
+        var romcom = C(1, genres: ["Romance", "Comedy"]);
+        var drama = C(2, genres: ["Romance", "Drama"]);
+        var all = new ShelfRule { Genres = ["romance", "comedy"], GenreMatch = GenreMatch.All };
+        var any = new ShelfRule { Genres = ["Romance", "Comedy"], GenreMatch = GenreMatch.Any };
+        Assert.True(RuleEvaluator.Matches(all, romcom, Now));
+        Assert.False(RuleEvaluator.Matches(all, drama, Now));
+        Assert.True(RuleEvaluator.Matches(any, drama, Now));
+    }
 }
