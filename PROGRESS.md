@@ -17,16 +17,17 @@ Plugin that keeps native Jellyfin Collections filled and rotated from rules, in 
 
 ## Waiting on me
 Commands I still have to run (commit).
-- [ ] Commit on development (see thread for commands)
+- [ ] Apply and commit the seasonal patch on development (see thread for commands)
 - [ ] Provide a test Jellyfin server or run one in Docker
 
 ## Last verification
 - 2026-12-03 dotnet build (Jellyfin 12.2.0): succeeded, 0 warnings (warnings are errors)
 - 2026-12-03 config page JS: node --check OK; rendered with stubbed ApiClient in headless Chromium, layout matches other Jelly plugins
-- 2026-12-03 dotnet test: 4 passed (rules, rotation, sort/cap, diff)
+- 2026-12-03 dotnet test: 12 passed (rules, title match, rotation, sort/cap, diff, season window)
 - Not run: anything against a live Jellyfin server (none available); config page never loaded in a browser
 
 ## Decisions
+- 2026-12-03 Seasonal = yearly month/day window per shelf; off season is Keep (default) or Shrink to 1 item, never empty or delete. Reason: pins must survive. Rejected: emptying the collection.
 - 2026-12-03 Target Jellyfin.Controller/Model 12.4.0 on net10.0. Reason: latest on NuGet, matches "latest server". Rejected: 10.11 (net9.0).
 - 2026-12-03 Rule logic runs on plain Candidate records. Reason: testable without Jellyfin. Rejected: mocking Jellyfin interfaces.
 - 2026-12-03 Watched = watched by at least one user in scope (all users or one). Reason: simplest single bool. Rejected: per-mode all/any.
@@ -37,6 +38,7 @@ Commands I still have to run (commit).
 - 2026-12-03 xunit added as the test framework (new test project only).
 
 ## Open questions
+- Does Jellyfin delete a collection that loses its last item? Assumed yes [Likely], so off season never empties it (Keep or Shrink to 1). Verify live.
 - Does RemoveFromCollectionAsync of all-but-added items behave as expected on 12.x? (blocks: live verification)
 - Does the series "played" state via item.IsPlayed match what clients show? (blocks: Series shelves)
 
@@ -45,5 +47,6 @@ Commands I still have to run (commit).
 - If the BoxSet is deleted by hand, a new one is created with a new Guid; pins must be redone.
 
 ## Log
+- 2026-12-03 added seasonal shelves (yearly window, wraps new year, Keep or Shrink off season, presets in UI) and a title-contains rule; 12 tests pass / next: live server check
 - 2026-12-03 restyled config page to match JellyClean/JellyBadge; added library filter, in-place rename, last-run status, poster preview, build/release workflows, plugin.json, Directory.Build.props, editorconfig, license / next: live server check
 - 2026-12-03 scaffolded plugin, engine, task, API, config page, tests, docs / next: live server check

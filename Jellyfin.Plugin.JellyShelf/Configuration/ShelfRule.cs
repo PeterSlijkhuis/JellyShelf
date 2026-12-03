@@ -29,6 +29,9 @@ public class ShelfRule
 
     public List<string> Tags { get; set; } = new();
 
+    /// <summary>Title must contain at least one of these words (any case). Empty = any title.</summary>
+    public List<string> TitleContains { get; set; } = new();
+
     /// <summary>Official ratings such as PG-13. Empty = any.</summary>
     public List<string> OfficialRatings { get; set; } = new();
 

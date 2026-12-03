@@ -83,8 +83,24 @@ public sealed class ShelfEngine
 
     private async Task<RefreshResult> RefreshAsync(ShelfDefinition shelf)
     {
-        var desired = Evaluate(shelf).Select(c => c.Id).ToList();
         var boxSet = FindBoxSet(shelf);
+        var inSeason = Season.IsActive(shelf, DateOnly.FromDateTime(DateTime.Now));
+
+        if (!inSeason && (boxSet is null || shelf.OffSeason == OffSeason.Keep))
+        {
+            // Off season: leave the collection alone, and never create one.
+            if (boxSet is not null)
+            {
+                shelf.BoxSetId = boxSet.Id;
+            }
+
+            return new RefreshResult(shelf.Id, shelf.Name, 0, 0, boxSet?.GetLinkedChildren().Count ?? 0);
+        }
+
+        // Shrink keeps one item, so the collection is never empty and never dropped by Jellyfin.
+        var desired = inSeason
+            ? Evaluate(shelf).Select(c => c.Id).ToList()
+            : boxSet!.GetLinkedChildren().Select(i => i.Id).Take(1).ToList();
 
         if (boxSet is null)
         {

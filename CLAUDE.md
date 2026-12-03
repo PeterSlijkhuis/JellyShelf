@@ -100,5 +100,6 @@ Notes:
 - Renaming a shelf renames its BoxSet in place (Guid unchanged).
 - Config page follows the other Jelly plugins: scoped CSS with a js- prefix, cards, switch tiles, autosave bar. Keep it that way.
 - Release, build and weekly latest-Jellyfin workflows live in .github/workflows (copied from JellyClean).
+- Seasonal shelves: Engine/Season.cs. Off season the engine leaves the BoxSet alone (Keep) or cuts it to one item (Shrink). Never empty it.
 - If a managed BoxSet is deleted, the engine recreates it with a new Guid and logs a warning. Pins must be redone.
 - Test server: none yet. Needs a Jellyfin instance for the first real run.

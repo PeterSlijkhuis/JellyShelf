@@ -249,6 +249,64 @@
                     return wrap;
                 }
 
+                var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+                // A preset fills the window and one rule. Everything stays editable afterwards.
+                var PRESETS = [
+                    { label: 'Christmas', name: 'Christmas', from: [12, 1], to: [12, 31], rule: { TitleContains: ['Christmas', 'Xmas', 'Santa'] } },
+                    { label: 'Halloween', name: 'Halloween', from: [10, 1], to: [10, 31], rule: { Genres: ['Horror'] } },
+                    { label: 'Valentine', name: 'Valentine', from: [2, 1], to: [2, 14], rule: { Genres: ['Romance'] } },
+                    { label: 'Summer', name: 'Summer', from: [6, 21], to: [8, 31], rule: { Genres: ['Adventure'] } }
+                ];
+
+                function monthSelect(obj, key) {
+                    var s = el('select');
+                    s.append(el('option', { value: '', textContent: 'Any' }));
+                    MONTHS.forEach(function (m, i) {
+                        var o = el('option', { value: String(i + 1), textContent: m });
+                        o.selected = obj[key] === i + 1;
+                        s.append(o);
+                    });
+                    s.addEventListener('change', function () { obj[key] = s.value ? parseInt(s.value, 10) : null; dirty(); });
+                    return s;
+                }
+
+                function dayInput(obj, key) {
+                    var i = el('input', { type: 'number', min: 1, max: 31, value: obj[key] == null ? '' : obj[key] });
+                    i.addEventListener('input', function () {
+                        var v = parseInt(i.value, 10);
+                        obj[key] = isNaN(v) ? null : Math.min(31, Math.max(1, v));
+                        dirty();
+                    });
+                    return i;
+                }
+
+                function seasonSection(shelf, rerender) {
+                    var presets = el('div', { className: 'js-chips' });
+                    PRESETS.forEach(function (p) {
+                        var c = el('button', { type: 'button', className: 'js-chip', textContent: p.label });
+                        c.addEventListener('click', function () {
+                            shelf.Name = p.name;
+                            shelf.SeasonStartMonth = p.from[0]; shelf.SeasonStartDay = p.from[1];
+                            shelf.SeasonEndMonth = p.to[0]; shelf.SeasonEndDay = p.to[1];
+                            Object.keys(p.rule).forEach(function (k) { shelf.Rule[k] = p.rule[k].slice(); });
+                            rerender(); dirty();
+                        });
+                        presets.append(c);
+                    });
+                    return el('div', null,
+                        el('div', { className: 'js-sub', textContent: 'Season (optional)' }),
+                        el('p', { className: 'js-hint', textContent: 'Fill a shelf only during part of the year, such as Christmas. Leave the month on Any to keep it filled all year. Start with a preset, then change it.' }),
+                        presets,
+                        el('div', { className: 'js-fields', style: 'margin-top:0.9em' },
+                            field('Active from, month', monthSelect(shelf, 'SeasonStartMonth')),
+                            field('Active from, day', dayInput(shelf, 'SeasonStartDay')),
+                            field('Until, month', monthSelect(shelf, 'SeasonEndMonth')),
+                            field('Until, day', dayInput(shelf, 'SeasonEndDay')),
+                            field('Outside the season', selectInput(shelf, 'OffSeason', [['Keep', 'Leave the collection as it is'], ['Shrink', 'Cut it to one item']]))),
+                        el('p', { className: 'js-hint', style: 'margin-top:0.6em', textContent: 'The collection is never emptied or deleted outside the season, so a pinned row keeps working.' }));
+                }
+
                 function statusText(s) {
                     if (!s.LastRun) { return 'Not refreshed yet. The collection appears after the first refresh.'; }
                     return 'Last refresh ' + new Date(s.LastRun).toLocaleString() + ': ' + s.LastAdded + ' added, ' + s.LastRemoved + ' removed, ' + s.LastTotal + ' in the collection.';
@@ -304,11 +362,13 @@
                             field('Highest rating', numInput(rule, 'MaxCommunityRating', { float: true, step: 0.1 })),
                             field('Genres (any of)', listInput(rule, 'Genres', 'Comedy, Family')),
                             field('Leave out genres', listInput(rule, 'ExcludeGenres', 'Horror')),
+                            field('Title contains (any of)', listInput(rule, 'TitleContains', 'Christmas, Santa')),
                             field('Tags (any of)', listInput(rule, 'Tags', 'christmas')),
                             field('Age ratings (any of)', listInput(rule, 'OfficialRatings', 'PG, PG-13'))),
                         el('div', { className: 'js-tiles' }, tile(rule, 'FavoritesOnly', 'Favorites only', 'Only items marked as a favorite by the users above.')),
                         libraries.length ? el('div', { className: 'js-sub', textContent: 'Libraries (none selected means all)' }) : null,
                         libraries.length ? libraryChips(rule) : null,
+                        seasonSection(shelf, function () { render(); }),
                         el('div', { className: 'js-row' }, previewBtn, refreshBtn, removeBtn),
                         status,
                         preview);
@@ -352,8 +412,8 @@
                 function newShelf() {
                     return {
                         Id: crypto.randomUUID(), Name: 'New shelf', Enabled: true, ItemType: 'Movie', Sort: 'Random',
-                        Descending: false, MaxItems: 20, RotationDays: 1, UserId: ZERO, BoxSetId: ZERO,
-                        Rule: { Watched: 'Any', FavoritesOnly: false, Genres: [], ExcludeGenres: [], Tags: [], OfficialRatings: [], LibraryIds: [] }
+                        Descending: false, MaxItems: 20, RotationDays: 1, UserId: ZERO, BoxSetId: ZERO, OffSeason: 'Keep',
+                        Rule: { Watched: 'Any', FavoritesOnly: false, Genres: [], ExcludeGenres: [], Tags: [], OfficialRatings: [], TitleContains: [], LibraryIds: [] }
                     };
                 }
 
@@ -380,7 +440,7 @@
                     config.Shelves = config.Shelves || [];
                     config.Shelves.forEach(function (s) {
                         s.Rule = s.Rule || {};
-                        ['Genres', 'ExcludeGenres', 'Tags', 'OfficialRatings', 'LibraryIds'].forEach(function (k) { s.Rule[k] = s.Rule[k] || []; });
+                        ['Genres', 'ExcludeGenres', 'Tags', 'OfficialRatings', 'TitleContains', 'LibraryIds'].forEach(function (k) { s.Rule[k] = s.Rule[k] || []; });
                     });
                 }
 
