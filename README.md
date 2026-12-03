@@ -54,7 +54,7 @@ JellyShelf fixes the second part and automates the first.
 - **Any number of shelves**, each its own collection, for movies or for series.
 - **Rules** for runtime, year, when it was added, rating, age rating, genre, tag, title words, library, watched state, favorites and time since last played.
 - **Genre shelves** with *any of* or *all of* matching, so Romance and Comedy gives romcoms. Genres are picked from what is really in your library.
-- **Seasonal windows** by month and day, including windows that cross New Year, with presets for Christmas, Halloween, Valentine and Summer.
+- **Seasonal windows** by month and day, including windows that cross New Year, with one-click presets for Christmas, Halloween, Thanksgiving, Valentine and New Year.
 - **Rotation**: a random order that changes every N days, or a fixed order by title, year, date added, rating or runtime.
 - **Per user or for everyone.** Watched state can follow one user or the whole household.
 - **A daily refresh** at 04:00, which you can move in **Dashboard > Scheduled Tasks**, plus **Refresh now** per shelf.
@@ -106,7 +106,7 @@ All rules on a shelf must match. Leave a field empty to ignore it.
 | Lowest / highest rating | Community rating |
 | Genres | See [Genre shelves](#genre-shelves) |
 | Leave out genres | Items with any of these are skipped |
-| Title contains | At least one of these words appears in the title, in any case |
+| Mentions | At least one of these words starts a word in the title, a tag or the plot summary, in any case |
 | Tags | At least one of these tags |
 | Age ratings | For example PG, PG-13 |
 | Watched | Any, unwatched or watched |
@@ -117,14 +117,14 @@ All rules on a shelf must match. Leave a field empty to ignore it.
 
 ## Genre shelves
 
-Pick genres as chips, or start from a preset: Horror, Romcom, Sci-fi, Family, Action comedy or Documentary. The chips come from the genres in your library.
+Pick genres as chips, or press a Quick start preset: Horror, Romcom, Sci-fi, Family, Action comedy or Documentary. The chips come from the genres in your library.
 
 - **Any of the genres**: the item has at least one of them. Good for Horror and Thriller together.
 - **All of the genres**: the item has every one of them. Romance plus Comedy is a romcom, Action plus Comedy is an action comedy.
 
 ## Seasonal shelves
 
-Give a shelf a window of month and day, such as 1 December to 31 December. Windows that cross New Year work too, for example 15 December to 5 January. Presets fill in the window and one matching rule.
+Give a shelf a window of month and day, such as 1 December to 31 December. Windows that cross New Year work too, for example 15 December to 5 January. A preset sets up the whole shelf in one click: name, season and a rule that looks for words such as Christmas, Xmas or Santa Claus in the title, the tags and the plot summary, so it works in libraries without tags. It clears any older rules first, so a Christmas shelf holds only Christmas films. Christmas also covers winter: it adds words such as snow, frozen, blizzard, cold and New Year, and runs from 1 December to 6 January. Every season preset uses the same standard: movies, 20 items, random order, rotating daily. A film whose title and plot never mention the season will not match, so tag it in Jellyfin to add it.
 
 Outside the window the collection is **never emptied or deleted**, because Jellyfin may drop a collection that has no items and that would break the pin. You choose what happens instead:
 

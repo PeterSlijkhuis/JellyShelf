@@ -7,17 +7,35 @@
 <body>
     <div id="JellyShelfPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-button">
         <style>
-            /* Same look as the other Jelly plugins, scoped to this page so nothing leaks into the dashboard. */
+            /* Same look as the other Jelly plugins, scoped to this page so nothing leaks into the dashboard.
+               Colors that sit under text are solid and chosen per theme (data-js-theme, set from the page's own text color),
+               and color-scheme tells the browser to draw dropdown lists and spinners in the same theme. */
             #JellyShelfPage {
                 --js-accent: #00a4dc;
                 --js-accent-2: #aa5cc3;
-                --js-line: rgba(128, 128, 128, 0.22);
-                --js-card: rgba(128, 128, 128, 0.07);
+                --js-line: rgba(128, 128, 128, 0.28);
+                --js-card: rgba(128, 128, 128, 0.08);
                 --js-radius: 14px;
+                --js-radius-sm: 10px;
+                color-scheme: dark;
+                --js-ink: #f2f2f6;
+                --js-field: rgba(255, 255, 255, 0.07);
+                --js-field-line: rgba(255, 255, 255, 0.2);
+                --js-pop: #20212a;
+                --js-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23c9cad6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            }
+            #JellyShelfPage[data-js-theme="light"] {
+                color-scheme: light;
+                --js-ink: #1b1b20;
+                --js-field: #ffffff;
+                --js-field-line: rgba(0, 0, 0, 0.25);
+                --js-pop: #ffffff;
+                --js-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2350515c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
             }
             #JellyShelfPage .content-primary { max-width: 1240px; padding-bottom: 8em; }
             #JellyShelfPage [hidden] { display: none !important; }
-            #JellyShelfPage button:focus-visible { outline: 2px solid var(--js-accent); outline-offset: 2px; }
+            #JellyShelfPage button:focus-visible, #JellyShelfPage summary:focus-visible { outline: 2px solid var(--js-accent); outline-offset: 2px; }
+
             #JellyShelfPage .js-hero {
                 display: flex; align-items: center; gap: 1.2em; flex-wrap: wrap;
                 padding: 1.4em 1.6em; margin: 1em 0 1.4em; border-radius: var(--js-radius);
@@ -28,59 +46,90 @@
             #JellyShelfPage .js-hero h1 { margin: 0; font-size: 1.7em; font-weight: 600; }
             #JellyShelfPage .js-hero p { margin: 0.2em 0 0; opacity: 0.8; }
             #JellyShelfPage .js-hero-text { flex: 1 1 260px; }
+
             #JellyShelfPage .js-card { background: var(--js-card); border: 1px solid var(--js-line); border-radius: var(--js-radius); padding: 1.3em 1.4em; margin-bottom: 1.2em; }
-            #JellyShelfPage .js-card.off { opacity: 0.6; }
-            #JellyShelfPage .js-card h2 { margin: 0 0 0.25em; font-size: 1.15em; font-weight: 600; }
-            #JellyShelfPage .js-head { display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; margin-bottom: 0.9em; }
+            #JellyShelfPage .js-card.off .js-head, #JellyShelfPage .js-card.off .js-meta { opacity: 0.6; }
+            #JellyShelfPage .js-head { display: flex; align-items: flex-end; gap: 0.8em; flex-wrap: wrap; }
             #JellyShelfPage .js-head .js-field { flex: 1 1 260px; }
             #JellyShelfPage .js-head .js-tile { width: auto; flex: 0 0 auto; min-width: 200px; }
-            #JellyShelfPage .js-hint { margin: 0 0 1em; opacity: 0.7; font-size: 0.92em; }
+            #JellyShelfPage .js-meta { display: flex; gap: 0.4em; flex-wrap: wrap; margin: 0.9em 0 0.3em; }
+            #JellyShelfPage .js-pill { padding: 0.2em 0.75em; border-radius: 999px; border: 1px solid var(--js-line); font-size: 0.85em; opacity: 0.85; }
+            #JellyShelfPage .js-pill.live { border-color: var(--js-accent); color: var(--js-accent); opacity: 1; }
+            #JellyShelfPage .js-quick { margin: 0.6em 0 0.2em; }
+            #JellyShelfPage .js-quick .js-label { margin: 0.4em 0; }
+            #JellyShelfPage .js-hint { margin: 0 0 1em; opacity: 0.72; font-size: 0.92em; line-height: 1.45; }
             #JellyShelfPage .js-status { margin: 0.9em 0 0; opacity: 0.75; font-size: 0.9em; }
-            #JellyShelfPage .js-sub { margin: 1.1em 0 0.5em; font-weight: 600; font-size: 0.95em; }
-            #JellyShelfPage .js-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.9em; }
-            #JellyShelfPage .js-field { display: flex; }
-            #JellyShelfPage .js-field label { display: flex; flex-direction: column; gap: 0.35em; flex: 1; font-weight: 600; font-size: 0.9em; }
-            #JellyShelfPage .js-field label input, #JellyShelfPage .js-field label select { margin-top: auto; font-weight: 400; font-size: 1.1em; }
+
+            #JellyShelfPage .js-sect { border-top: 1px solid var(--js-line); margin-top: 1em; }
+            #JellyShelfPage .js-sect > summary { list-style: none; display: flex; align-items: center; gap: 0.6em; min-height: 52px; cursor: pointer; font-weight: 600; font-size: 1.02em; }
+            #JellyShelfPage .js-sect > summary::-webkit-details-marker { display: none; }
+            #JellyShelfPage .js-sect > summary::before { content: ""; width: 0.45em; height: 0.45em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); opacity: 0.7; transition: transform 0.15s; flex: none; }
+            #JellyShelfPage .js-sect[open] > summary::before { transform: rotate(45deg); }
+            #JellyShelfPage .js-sect > summary small { font-weight: 400; opacity: 0.65; }
+            #JellyShelfPage .js-sect > .js-body { padding-bottom: 0.4em; }
+
+            #JellyShelfPage .js-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 1em; }
+            #JellyShelfPage .js-field { display: flex; min-width: 0; }
+            #JellyShelfPage .js-field label { display: flex; flex-direction: column; gap: 0.4em; flex: 1; min-width: 0; font-weight: 600; font-size: 0.9em; }
+            #JellyShelfPage .js-field label > :last-child { margin-top: auto; }
             #JellyShelfPage .js-field input, #JellyShelfPage .js-field select {
-                width: 100%; box-sizing: border-box; padding: 0.65em 0.8em; border-radius: 10px; font: inherit; min-height: 44px;
-                border: 1px solid var(--js-line); background: rgba(128, 128, 128, 0.1); color: inherit;
+                width: 100%; box-sizing: border-box; min-height: 44px; padding: 0.6em 0.8em; border-radius: var(--js-radius-sm);
+                font: inherit; font-weight: 400; font-size: 1.05em; color: var(--js-ink);
+                border: 1px solid var(--js-field-line); background-color: var(--js-field);
             }
+            #JellyShelfPage .js-field select {
+                appearance: none; -webkit-appearance: none; padding-right: 2.4em; cursor: pointer;
+                background-image: var(--js-chev); background-repeat: no-repeat; background-position: right 0.9em center; background-size: 12px 8px;
+            }
+            #JellyShelfPage .js-field select option { background-color: var(--js-pop); color: var(--js-ink); }
+            #JellyShelfPage .js-field input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+            #JellyShelfPage .js-field input[type="number"]::-webkit-inner-spin-button, #JellyShelfPage .js-field input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+            #JellyShelfPage .js-field input::placeholder { color: var(--js-ink); opacity: 0.42; }
             #JellyShelfPage .js-field input:focus-visible, #JellyShelfPage .js-field select:focus-visible { outline: 2px solid var(--js-accent); outline-offset: 1px; border-color: var(--js-accent); }
+            #JellyShelfPage .js-range { display: flex; align-items: center; gap: 0.5em; }
+            #JellyShelfPage .js-range > span { opacity: 0.55; }
+            #JellyShelfPage .js-pair { display: grid; grid-template-columns: 1.6fr 1fr; gap: 0.5em; }
+
             #JellyShelfPage .js-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 0.7em; margin: 1em 0; }
             #JellyShelfPage .js-tile {
-                display: flex; align-items: center; gap: 0.8em; padding: 0.8em 0.9em; text-align: left; width: 100%;
+                display: flex; align-items: center; gap: 0.8em; padding: 0.8em 0.9em; min-height: 52px; text-align: left; width: 100%; box-sizing: border-box;
                 border-radius: 12px; border: 1px solid var(--js-line); background: transparent; color: inherit; cursor: pointer; font: inherit;
             }
-            #JellyShelfPage .js-tile[aria-checked="true"] { border-color: var(--js-accent); background: rgba(0, 164, 220, 0.1); }
+            #JellyShelfPage .js-tile[aria-checked="true"] { border-color: var(--js-accent); background: rgba(0, 164, 220, 0.12); }
             #JellyShelfPage .js-tile-text { flex: 1; min-width: 0; }
             #JellyShelfPage .js-tile-text b { display: block; font-weight: 600; }
-            #JellyShelfPage .js-tile-text small { opacity: 0.65; }
-            #JellyShelfPage .js-switch { position: relative; width: 46px; height: 26px; flex: none; border-radius: 999px; background: rgba(128, 128, 128, 0.45); transition: background 0.2s; }
+            #JellyShelfPage .js-tile-text small { opacity: 0.68; }
+            #JellyShelfPage .js-switch { position: relative; width: 46px; height: 26px; flex: none; border-radius: 999px; background: rgba(128, 128, 128, 0.5); transition: background 0.2s; }
             #JellyShelfPage .js-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
             #JellyShelfPage [aria-checked="true"] > .js-switch { background: var(--js-accent); }
             #JellyShelfPage [aria-checked="true"] > .js-switch::after { transform: translateX(20px); }
+
+            #JellyShelfPage .js-label { margin: 1.2em 0 0.5em; font-weight: 600; font-size: 0.9em; }
             #JellyShelfPage .js-chips { display: flex; gap: 0.45em; flex-wrap: wrap; }
-            #JellyShelfPage .js-chip { padding: 0.4em 0.9em; border-radius: 999px; border: 1px solid var(--js-line); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+            #JellyShelfPage .js-chip { min-height: 40px; padding: 0.4em 1em; border-radius: 999px; border: 1px solid var(--js-line); background: transparent; color: inherit; font: inherit; cursor: pointer; }
             #JellyShelfPage .js-chip[aria-pressed="true"] { border-color: var(--js-accent); background: rgba(0, 164, 220, 0.16); }
-            #JellyShelfPage .js-row { display: flex; gap: 0.6em; align-items: center; flex-wrap: wrap; margin-top: 1em; }
+            #JellyShelfPage .js-row { display: flex; gap: 0.6em; align-items: center; flex-wrap: wrap; margin-top: 1.2em; padding-top: 1.2em; border-top: 1px solid var(--js-line); }
             #JellyShelfPage .js-btn {
-                padding: 0.65em 1.1em; border-radius: 10px; border: 1px solid var(--js-line); font: inherit; font-weight: 600;
-                cursor: pointer; background: rgba(128, 128, 128, 0.15); color: inherit; white-space: nowrap;
+                min-height: 44px; padding: 0.6em 1.1em; border-radius: var(--js-radius-sm); border: 1px solid var(--js-line); font: inherit; font-weight: 600;
+                cursor: pointer; background: rgba(128, 128, 128, 0.16); color: inherit; white-space: nowrap;
             }
             #JellyShelfPage .js-btn.primary { background: linear-gradient(135deg, var(--js-accent-2), var(--js-accent)); border-color: transparent; color: #fff; }
-            #JellyShelfPage .js-btn.danger { background: transparent; border-color: rgba(220, 70, 70, 0.7); color: #e05a5a; }
+            #JellyShelfPage .js-btn.danger { background: transparent; border-color: rgba(220, 70, 70, 0.7); color: #e05a5a; margin-left: auto; }
             #JellyShelfPage .js-btn:disabled { opacity: 0.5; cursor: default; }
-            #JellyShelfPage .js-empty { padding: 1em; opacity: 0.7; border: 1px dashed var(--js-line); border-radius: 12px; margin-bottom: 0.8em; }
-            #JellyShelfPage .js-posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.7em; margin-top: 0.8em; }
-            #JellyShelfPage .js-poster { font-size: 0.8em; line-height: 1.3; }
-            #JellyShelfPage .js-poster img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; background: rgba(128, 128, 128, 0.2); display: block; margin-bottom: 0.3em; }
-            #JellyShelfPage .js-poster small { opacity: 0.65; }
+            #JellyShelfPage .js-empty { padding: 1em; opacity: 0.75; border: 1px dashed var(--js-line); border-radius: 12px; margin-bottom: 0.8em; }
+            #JellyShelfPage .js-posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.8em; margin-top: 0.8em; }
+            #JellyShelfPage .js-poster { font-size: 0.82em; line-height: 1.3; }
+            #JellyShelfPage .js-poster img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; background: rgba(128, 128, 128, 0.2); display: block; margin-bottom: 0.35em; }
+            #JellyShelfPage .js-poster small { opacity: 0.68; }
             #JellyShelfPage .js-bar {
                 position: sticky; bottom: 1em; z-index: 4; display: flex; gap: 0.7em; align-items: center; justify-content: flex-end; flex-wrap: wrap;
                 padding: 0.8em 1em; border-radius: var(--js-radius); border: 1px solid var(--js-line);
                 background: rgba(20, 20, 22, 0.92); color: #fff; backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
             }
-            #JellyShelfPage .js-dirty { margin-right: auto; opacity: 0.85; font-size: 0.92em; }
+            #JellyShelfPage .js-dirty { margin-right: auto; opacity: 0.88; font-size: 0.92em; }
+            @media (prefers-reduced-motion: reduce) {
+                #JellyShelfPage .js-switch, #JellyShelfPage .js-switch::after, #JellyShelfPage .js-sect > summary::before { transition: none; }
+            }
         </style>
 
         <div data-role="content">
@@ -128,6 +177,48 @@
                 var timer = null;
                 var saving = null;
                 var again = false;
+
+                var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+                // One click sets up a whole shelf to the same standard: Movies, 20 items, random, rotating daily, any watched state.
+                // "words" are matched in the title, a tag or the plot summary, so it works in libraries without tags.
+                // A film whose title and plot never mention the season will not match: tag it in Jellyfin to add it.
+                var PRESETS = [
+                    { label: 'Christmas', name: 'Christmas and winter', words: ['Christmas', 'Xmas', 'Santa Claus', 'North Pole', 'Nativity', 'New Year', 'Winter', 'Snow', 'Blizzard', 'Frozen', 'Frost', 'Freezing', 'Cold', 'Sleigh', 'Arctic', 'Ice Age'], from: [12, 1], to: [1, 6] },
+                    { label: 'Halloween', name: 'Halloween', words: ['Halloween', 'Trick or treat', 'Trick-or-treat'], from: [10, 1], to: [10, 31] },
+                    { label: 'Thanksgiving', name: 'Thanksgiving', words: ['Thanksgiving'], from: [11, 1], to: [11, 30] },
+                    { label: 'Valentine', name: 'Valentine', words: ['Valentine'], from: [2, 1], to: [2, 14] },
+                    { label: 'New Year', name: 'New Year', words: ['New Year'], from: [12, 26], to: [1, 3] },
+                    { label: 'Horror', name: 'Horror night', genres: ['Horror'], match: 'Any' },
+                    { label: 'Romcom', name: 'Romcom', genres: ['Romance', 'Comedy'], match: 'All' },
+                    { label: 'Sci-fi', name: 'Sci-fi', genres: ['Science Fiction'], match: 'Any' },
+                    { label: 'Family', name: 'Family night', genres: ['Family', 'Animation'], match: 'Any' },
+                    { label: 'Action comedy', name: 'Action comedy', genres: ['Action', 'Comedy'], match: 'All' },
+                    { label: 'Documentary', name: 'Documentaries', genres: ['Documentary'], match: 'Any' }
+                ];
+
+                function blankRule(libraryIds) {
+                    return { Watched: 'Any', FavoritesOnly: false, GenreMatch: 'Any', Genres: [], ExcludeGenres: [], Tags: [], OfficialRatings: [], TitleContains: [], LibraryIds: libraryIds || [] };
+                }
+
+                function applyPreset(shelf, p) {
+                    shelf.Rule = blankRule(shelf.Rule.LibraryIds);
+                    shelf.Name = p.name;
+                    shelf.ItemType = 'Movie';
+                    shelf.Sort = 'Random'; shelf.Descending = false; shelf.MaxItems = 20; shelf.RotationDays = 1;
+                    shelf.OffSeason = 'Keep';
+                    shelf.SeasonStartMonth = p.from ? p.from[0] : null; shelf.SeasonStartDay = p.from ? p.from[1] : null;
+                    shelf.SeasonEndMonth = p.to ? p.to[0] : null; shelf.SeasonEndDay = p.to ? p.to[1] : null;
+                    shelf.Rule.TitleContains = (p.words || []).slice();
+                    shelf.Rule.Genres = (p.genres || []).slice();
+                    shelf.Rule.GenreMatch = p.match || 'Any';
+                }
+
+                // Light or dark follows the page's own text color: light text means a dark theme.
+                function detectTheme() {
+                    var c = (getComputedStyle(page).color.match(/[\d.]+/g) || [255, 255, 255]).map(Number);
+                    page.setAttribute('data-js-theme', (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) > 140 ? 'dark' : 'light');
+                }
 
                 function el(tag, props) {
                     var e = document.createElement(tag);
@@ -189,8 +280,11 @@
                     return save();
                 }
 
-                function field(label, input) {
-                    return el('div', { className: 'js-field' }, el('label', { textContent: label }, input));
+                // ---- form parts ----
+
+                function field(label) {
+                    var inputs = Array.prototype.slice.call(arguments, 1);
+                    return el('div', { className: 'js-field' }, el('label', { textContent: label }, inputs.length > 1 ? el('div', { className: 'js-range' }, inputs[0], el('span', { textContent: '–', ariaHidden: 'true' }), inputs[1]) : inputs[0]));
                 }
 
                 function textInput(obj, key, placeholder) {
@@ -201,7 +295,8 @@
 
                 function numInput(obj, key, opts) {
                     opts = opts || {};
-                    var i = el('input', { type: 'number', min: opts.min == null ? 0 : opts.min, step: opts.step || 1, value: obj[key] == null ? '' : obj[key] });
+                    var i = el('input', { type: 'number', inputMode: opts.float ? 'decimal' : 'numeric', min: opts.min == null ? 0 : opts.min, step: opts.step || 1, value: obj[key] == null ? '' : obj[key], placeholder: opts.placeholder || '' });
+                    if (opts.label) { i.setAttribute('aria-label', opts.label); }
                     i.addEventListener('input', function () {
                         var v = opts.float ? parseFloat(i.value) : parseInt(i.value, 10);
                         obj[key] = isNaN(v) ? (opts.nullable === false ? 0 : null) : v;
@@ -230,6 +325,30 @@
                     return s;
                 }
 
+                function monthSelect(obj, key) {
+                    var s = el('select');
+                    s.setAttribute('aria-label', 'Month');
+                    s.append(el('option', { value: '', textContent: 'Any month' }));
+                    MONTHS.forEach(function (m, i) {
+                        var o = el('option', { value: String(i + 1), textContent: m });
+                        o.selected = obj[key] === i + 1;
+                        s.append(o);
+                    });
+                    s.addEventListener('change', function () { obj[key] = s.value ? parseInt(s.value, 10) : null; dirty(); });
+                    return s;
+                }
+
+                function dayInput(obj, key) {
+                    var i = el('input', { type: 'number', inputMode: 'numeric', min: 1, max: 31, value: obj[key] == null ? '' : obj[key], placeholder: 'Day' });
+                    i.setAttribute('aria-label', 'Day');
+                    i.addEventListener('input', function () {
+                        var v = parseInt(i.value, 10);
+                        obj[key] = isNaN(v) ? null : Math.min(31, Math.max(1, v));
+                        dirty();
+                    });
+                    return i;
+                }
+
                 function tile(obj, key, title, hint, onChange) {
                     var b = el('button', { type: 'button', className: 'js-tile' },
                         el('span', { className: 'js-tile-text' }, el('b', { textContent: title }), hint ? el('small', { textContent: hint }) : null),
@@ -241,14 +360,14 @@
                     return b;
                 }
 
-                function libraryChips(rule) {
-                    var wrap = el('div', { className: 'js-chips' });
-                    libraries.forEach(function (lib) {
-                        var c = el('button', { type: 'button', className: 'js-chip', textContent: lib.Name });
-                        function paint() { c.setAttribute('aria-pressed', rule.LibraryIds.indexOf(lib.ItemId) >= 0 ? 'true' : 'false'); }
+                function chipGroup(names, list, label) {
+                    var wrap = el('div', { className: 'js-chips', role: 'group', ariaLabel: label });
+                    names.forEach(function (n) {
+                        var c = el('button', { type: 'button', className: 'js-chip', textContent: n.text });
+                        function paint() { c.setAttribute('aria-pressed', list.indexOf(n.value) >= 0 ? 'true' : 'false'); }
                         c.addEventListener('click', function () {
-                            var at = rule.LibraryIds.indexOf(lib.ItemId);
-                            if (at >= 0) { rule.LibraryIds.splice(at, 1); } else { rule.LibraryIds.push(lib.ItemId); }
+                            var at = list.indexOf(n.value);
+                            if (at >= 0) { list.splice(at, 1); } else { list.push(n.value); }
                             paint(); dirty();
                         });
                         paint();
@@ -257,107 +376,71 @@
                     return wrap;
                 }
 
-                var GENRE_PRESETS = [
-                    { label: 'Horror', name: 'Horror night', genres: ['Horror'], match: 'Any' },
-                    { label: 'Romcom', name: 'Romcom', genres: ['Romance', 'Comedy'], match: 'All' },
-                    { label: 'Sci-fi', name: 'Sci-fi', genres: ['Science Fiction'], match: 'Any' },
-                    { label: 'Family', name: 'Family night', genres: ['Family', 'Animation'], match: 'Any' },
-                    { label: 'Action comedy', name: 'Action comedy', genres: ['Action', 'Comedy'], match: 'All' },
-                    { label: 'Documentary', name: 'Documentaries', genres: ['Documentary'], match: 'Any' }
-                ];
+                function section(title, hint, open, body) {
+                    var d = el('details', { className: 'js-sect' }, el('summary', {}, el('span', { textContent: title }), hint ? el('small', { textContent: hint }) : null), el('div', { className: 'js-body' }, body));
+                    d.open = open;
+                    return d;
+                }
 
-                // Genres come from the server, so the chips always match what is in the library.
-                function genreSection(shelf, rerender) {
+                // ---- sections of one shelf ----
+
+                function selectionSection(shelf) {
+                    return el('div', null,
+                        el('div', { className: 'js-fields' },
+                            field('Type', selectInput(shelf, 'ItemType', [['Movie', 'Movies'], ['Series', 'Series']])),
+                            field('Most items', numInput(shelf, 'MaxItems')),
+                            field('Order', selectInput(shelf, 'Sort', [['Random', 'Random, rotating'], ['Title', 'Title'], ['Year', 'Year'], ['DateAdded', 'Date added'], ['CommunityRating', 'Community rating'], ['Runtime', 'Runtime']])),
+                            field('Rotate every (days)', numInput(shelf, 'RotationDays', { min: 1, nullable: false })),
+                            field('Watched state of', selectInput(shelf, 'UserId', [[ZERO, 'All users']].concat(users.map(function (u) { return [u.Id, u.Name]; }))))),
+                        el('div', { className: 'js-tiles' }, tile(shelf, 'Descending', 'Reverse the order', 'Ignored when the order is random.')));
+                }
+
+                function rulesSection(shelf) {
+                    var rule = shelf.Rule;
+                    var libs = el('div');
+                    if (libraries.length) {
+                        libs.append(el('div', { className: 'js-label', textContent: 'Libraries (none selected means all)' }),
+                            chipGroup(libraries.map(function (l) { return { text: l.Name, value: l.ItemId }; }), rule.LibraryIds, 'Libraries'));
+                    }
+                    return el('div', null,
+                        el('div', { className: 'js-fields' },
+                            field('Watched', selectInput(rule, 'Watched', [['Any', 'Any'], ['Unwatched', 'Unwatched'], ['Watched', 'Watched']])),
+                            field('Runtime (minutes)', numInput(rule, 'MinRuntimeMinutes', { label: 'Shortest runtime', placeholder: 'Shortest' }), numInput(rule, 'MaxRuntimeMinutes', { label: 'Longest runtime', placeholder: 'Longest' })),
+                            field('Year', numInput(rule, 'MinYear', { label: 'From year', placeholder: 'From' }), numInput(rule, 'MaxYear', { label: 'To year', placeholder: 'To' })),
+                            field('Rating', numInput(rule, 'MinCommunityRating', { float: true, step: 0.1, label: 'Lowest rating', placeholder: 'Lowest' }), numInput(rule, 'MaxCommunityRating', { float: true, step: 0.1, label: 'Highest rating', placeholder: 'Highest' })),
+                            field('Added to library (days ago)', numInput(rule, 'AddedWithinDays', { label: 'Added within the last days', placeholder: 'Within' }), numInput(rule, 'AddedBeforeDays', { label: 'Added more than days ago', placeholder: 'Older than' })),
+                            field('Not played for (days)', numInput(rule, 'NotPlayedForDays', { placeholder: 'Any time' })),
+                            field('Title, tag or plot mentions (any of)', listInput(rule, 'TitleContains', 'Christmas, Santa Claus')),
+                            field('Tags (any of)', listInput(rule, 'Tags', 'christmas')),
+                            field('Age ratings (any of)', listInput(rule, 'OfficialRatings', 'PG, PG-13')),
+                            field('Leave out genres', listInput(rule, 'ExcludeGenres', 'Horror'))),
+                        el('div', { className: 'js-tiles' }, tile(rule, 'FavoritesOnly', 'Favorites only', 'Only items marked as a favorite by the users above.')),
+                        libs);
+                }
+
+                function genreSection(shelf) {
                     var rule = shelf.Rule;
                     var names = genres.slice();
                     rule.Genres.forEach(function (g) { if (names.indexOf(g) < 0) { names.push(g); } });
-                    var chips = el('div', { className: 'js-chips' });
-                    names.forEach(function (g) {
-                        var c = el('button', { type: 'button', className: 'js-chip', textContent: g });
-                        function paint() { c.setAttribute('aria-pressed', rule.Genres.indexOf(g) >= 0 ? 'true' : 'false'); }
-                        c.addEventListener('click', function () {
-                            var at = rule.Genres.indexOf(g);
-                            if (at >= 0) { rule.Genres.splice(at, 1); } else { rule.Genres.push(g); }
-                            paint(); dirty();
-                        });
-                        paint();
-                        chips.append(c);
-                    });
-                    var presets = el('div', { className: 'js-chips', style: 'margin-bottom:0.9em' });
-                    GENRE_PRESETS.forEach(function (p) {
-                        var c = el('button', { type: 'button', className: 'js-chip', textContent: p.label });
-                        c.addEventListener('click', function () {
-                            shelf.Name = p.name;
-                            rule.Genres = p.genres.slice();
-                            rule.GenreMatch = p.match;
-                            rerender(); dirty();
-                        });
-                        presets.append(c);
-                    });
                     return el('div', null,
-                        el('p', { className: 'js-hint', textContent: 'Pick a preset or choose genres below. With "all of", an item needs every picked genre, so Romance and Comedy gives romcoms.' }),
-                        presets,
-                        el('div', { className: 'js-fields', style: 'margin-bottom:0.9em' },
-                            field('Match', selectInput(rule, 'GenreMatch', [['Any', 'Any of the genres'], ['All', 'All of the genres']]))),
-                        genres.length ? chips : el('div', { className: 'js-empty', textContent: 'No genres found in the library yet.' }));
+                        el('p', { className: 'js-hint', textContent: 'With "all of", an item needs every picked genre, so Romance and Comedy gives romcoms.' }),
+                        el('div', { className: 'js-fields', style: 'margin:1em 0' }, field('Match', selectInput(rule, 'GenreMatch', [['Any', 'Any of the genres'], ['All', 'All of the genres']]))),
+                        names.length ? chipGroup(names.map(function (n) { return { text: n, value: n }; }), rule.Genres, 'Genres') : el('div', { className: 'js-empty', textContent: 'No genres found in the library yet.' }));
                 }
 
-                var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-                // A preset fills the window and one rule. Everything stays editable afterwards.
-                var PRESETS = [
-                    { label: 'Christmas', name: 'Christmas', from: [12, 1], to: [12, 31], rule: { TitleContains: ['Christmas', 'Xmas', 'Santa'] } },
-                    { label: 'Halloween', name: 'Halloween', from: [10, 1], to: [10, 31], rule: { Genres: ['Horror'] } },
-                    { label: 'Valentine', name: 'Valentine', from: [2, 1], to: [2, 14], rule: { Genres: ['Romance'] } },
-                    { label: 'Summer', name: 'Summer', from: [6, 21], to: [8, 31], rule: { Genres: ['Adventure'] } }
-                ];
-
-                function monthSelect(obj, key) {
-                    var s = el('select');
-                    s.append(el('option', { value: '', textContent: 'Any' }));
-                    MONTHS.forEach(function (m, i) {
-                        var o = el('option', { value: String(i + 1), textContent: m });
-                        o.selected = obj[key] === i + 1;
-                        s.append(o);
-                    });
-                    s.addEventListener('change', function () { obj[key] = s.value ? parseInt(s.value, 10) : null; dirty(); });
-                    return s;
-                }
-
-                function dayInput(obj, key) {
-                    var i = el('input', { type: 'number', min: 1, max: 31, value: obj[key] == null ? '' : obj[key] });
-                    i.addEventListener('input', function () {
-                        var v = parseInt(i.value, 10);
-                        obj[key] = isNaN(v) ? null : Math.min(31, Math.max(1, v));
-                        dirty();
-                    });
-                    return i;
-                }
-
-                function seasonSection(shelf, rerender) {
-                    var presets = el('div', { className: 'js-chips' });
-                    PRESETS.forEach(function (p) {
-                        var c = el('button', { type: 'button', className: 'js-chip', textContent: p.label });
-                        c.addEventListener('click', function () {
-                            shelf.Name = p.name;
-                            shelf.SeasonStartMonth = p.from[0]; shelf.SeasonStartDay = p.from[1];
-                            shelf.SeasonEndMonth = p.to[0]; shelf.SeasonEndDay = p.to[1];
-                            Object.keys(p.rule).forEach(function (k) { shelf.Rule[k] = p.rule[k].slice(); });
-                            rerender(); dirty();
-                        });
-                        presets.append(c);
-                    });
+                function seasonSection(shelf) {
                     return el('div', null,
-                        el('div', { className: 'js-sub', textContent: 'Season (optional)' }),
-                        el('p', { className: 'js-hint', textContent: 'Fill a shelf only during part of the year, such as Christmas. Leave the month on Any to keep it filled all year. Start with a preset, then change it.' }),
-                        presets,
-                        el('div', { className: 'js-fields', style: 'margin-top:0.9em' },
-                            field('Active from, month', monthSelect(shelf, 'SeasonStartMonth')),
-                            field('Active from, day', dayInput(shelf, 'SeasonStartDay')),
-                            field('Until, month', monthSelect(shelf, 'SeasonEndMonth')),
-                            field('Until, day', dayInput(shelf, 'SeasonEndDay')),
+                        el('p', { className: 'js-hint', textContent: 'Fill a shelf only during part of the year, such as Christmas. Leave the months on Any to keep it filled all year.' }),
+                        el('div', { className: 'js-fields', style: 'margin-top:1em' },
+                            el('div', { className: 'js-field' }, el('label', { textContent: 'Active from' }, el('div', { className: 'js-pair' }, monthSelect(shelf, 'SeasonStartMonth'), dayInput(shelf, 'SeasonStartDay')))),
+                            el('div', { className: 'js-field' }, el('label', { textContent: 'Until' }, el('div', { className: 'js-pair' }, monthSelect(shelf, 'SeasonEndMonth'), dayInput(shelf, 'SeasonEndDay')))),
                             field('Outside the season', selectInput(shelf, 'OffSeason', [['Keep', 'Leave the collection as it is'], ['Shrink', 'Cut it to one item']]))),
-                        el('p', { className: 'js-hint', style: 'margin-top:0.6em', textContent: 'The collection is never emptied or deleted outside the season, so a pinned row keeps working.' }));
+                        el('p', { className: 'js-hint', style: 'margin-top:0.8em', textContent: 'The collection is never emptied or deleted outside the season, so a pinned row keeps working.' }));
+                }
+
+                function seasonText(s) {
+                    if (s.SeasonStartMonth == null || s.SeasonEndMonth == null) { return ''; }
+                    return (s.SeasonStartDay || 1) + ' ' + MONTHS[s.SeasonStartMonth - 1].slice(0, 3) + ' to ' + (s.SeasonEndDay || 1) + ' ' + MONTHS[s.SeasonEndMonth - 1].slice(0, 3);
                 }
 
                 function statusText(s) {
@@ -379,53 +462,44 @@
                     host.append(grid);
                 }
 
-                function renderShelf(shelf) {
-                    var rule = shelf.Rule;
+                function renderShelf(shelf, index) {
                     var card = el('section', { className: 'js-card' });
-                    function paintOff() { card.classList.toggle('off', !shelf.Enabled); }
-
+                    var meta = el('div', { className: 'js-meta' });
                     var preview = el('div');
                     var status = el('p', { className: 'js-status', textContent: statusText(shelf) });
-                    var removeBtn = el('button', { type: 'button', className: 'js-btn danger', textContent: 'Remove shelf' });
                     var previewBtn = el('button', { type: 'button', className: 'js-btn', textContent: 'Preview' });
                     var refreshBtn = el('button', { type: 'button', className: 'js-btn primary', textContent: 'Refresh now' });
+                    var removeBtn = el('button', { type: 'button', className: 'js-btn danger', textContent: 'Remove shelf' });
+
+                    function paintMeta() {
+                        card.classList.toggle('off', !shelf.Enabled);
+                        meta.textContent = '';
+                        var sort = { Random: 'Random order', Title: 'By title', Year: 'By year', DateAdded: 'By date added', CommunityRating: 'By rating', Runtime: 'By runtime' }[shelf.Sort] || shelf.Sort;
+                        [shelf.ItemType === 'Series' ? 'Series' : 'Movies', shelf.MaxItems ? 'Up to ' + shelf.MaxItems : 'No cap', sort].forEach(function (t) { meta.append(el('span', { className: 'js-pill', textContent: t })); });
+                        if (seasonText(shelf)) { meta.append(el('span', { className: 'js-pill live', textContent: seasonText(shelf) })); }
+                        if (!shelf.Enabled) { meta.append(el('span', { className: 'js-pill', textContent: 'Paused' })); }
+                    }
+
+                    var quick = el('div', { className: 'js-quick' }, el('span', { className: 'js-label', textContent: 'Quick start' }), el('div', { className: 'js-chips', role: 'group', ariaLabel: 'Quick start presets' }));
+                    PRESETS.forEach(function (p) {
+                        var c = el('button', { type: 'button', className: 'js-chip', textContent: p.label });
+                        c.addEventListener('click', function () { applyPreset(shelf, p); render(); dirty(); });
+                        quick.lastChild.append(c);
+                    });
 
                     card.append(
-                        el('div', { className: 'js-head' },
-                            field('Collection name', textInput(shelf, 'Name', 'Movie night')),
-                            tile(shelf, 'Enabled', 'Enabled', null, paintOff)),
-                        el('div', { className: 'js-fields' },
-                            field('Type', selectInput(shelf, 'ItemType', [['Movie', 'Movies'], ['Series', 'Series']])),
-                            field('Most items', numInput(shelf, 'MaxItems')),
-                            field('Order', selectInput(shelf, 'Sort', [['Random', 'Random, rotating'], ['Title', 'Title'], ['Year', 'Year'], ['DateAdded', 'Date added'], ['CommunityRating', 'Community rating'], ['Runtime', 'Runtime']])),
-                            field('Rotate every (days)', numInput(shelf, 'RotationDays', { min: 1, nullable: false })),
-                            field('Watched state of', selectInput(shelf, 'UserId', [[ZERO, 'All users']].concat(users.map(function (u) { return [u.Id, u.Name]; }))))),
-                        el('div', { className: 'js-tiles' }, tile(shelf, 'Descending', 'Reverse the order', 'Ignored when the order is random.')),
-                        el('div', { className: 'js-sub', textContent: 'Rules' }),
-                        el('div', { className: 'js-fields' },
-                            field('Watched', selectInput(rule, 'Watched', [['Any', 'Any'], ['Unwatched', 'Unwatched'], ['Watched', 'Watched']])),
-                            field('Shortest (minutes)', numInput(rule, 'MinRuntimeMinutes')),
-                            field('Longest (minutes)', numInput(rule, 'MaxRuntimeMinutes')),
-                            field('From year', numInput(rule, 'MinYear')),
-                            field('To year', numInput(rule, 'MaxYear')),
-                            field('Added in the last (days)', numInput(rule, 'AddedWithinDays')),
-                            field('Added more than (days) ago', numInput(rule, 'AddedBeforeDays')),
-                            field('Not played for (days)', numInput(rule, 'NotPlayedForDays')),
-                            field('Lowest rating', numInput(rule, 'MinCommunityRating', { float: true, step: 0.1 })),
-                            field('Highest rating', numInput(rule, 'MaxCommunityRating', { float: true, step: 0.1 })),
-                            field('Leave out genres', listInput(rule, 'ExcludeGenres', 'Horror')),
-                            field('Title contains (any of)', listInput(rule, 'TitleContains', 'Christmas, Santa')),
-                            field('Tags (any of)', listInput(rule, 'Tags', 'christmas')),
-                            field('Age ratings (any of)', listInput(rule, 'OfficialRatings', 'PG, PG-13'))),
-                        el('div', { className: 'js-sub', textContent: 'Genres' }),
-                        genreSection(shelf, function () { render(); }),
-                        el('div', { className: 'js-tiles' }, tile(rule, 'FavoritesOnly', 'Favorites only', 'Only items marked as a favorite by the users above.')),
-                        libraries.length ? el('div', { className: 'js-sub', textContent: 'Libraries (none selected means all)' }) : null,
-                        libraries.length ? libraryChips(rule) : null,
-                        seasonSection(shelf, function () { render(); }),
+                        el('div', { className: 'js-head' }, field('Collection name', textInput(shelf, 'Name', 'Movie night')), tile(shelf, 'Enabled', 'Enabled', null)),
+                        meta,
+                        quick,
+                        section('Selection', null, index === 0, selectionSection(shelf)),
+                        section('Rules', null, index === 0, rulesSection(shelf)),
+                        section('Genres', shelf.Rule.Genres.length ? shelf.Rule.Genres.join(', ') : null, index === 0 || shelf.Rule.Genres.length > 0, genreSection(shelf)),
+                        section('Season', seasonText(shelf) || 'optional', seasonText(shelf) !== '', seasonSection(shelf)),
                         el('div', { className: 'js-row' }, previewBtn, refreshBtn, removeBtn),
                         status,
                         preview);
+
+                    ['input', 'change', 'click'].forEach(function (ev) { card.addEventListener(ev, paintMeta); });
 
                     previewBtn.addEventListener('click', function () {
                         preview.textContent = 'Loading...';
@@ -450,7 +524,7 @@
                         config.Shelves.splice(config.Shelves.indexOf(shelf), 1);
                         render(); dirty();
                     });
-                    paintOff();
+                    paintMeta();
                     return card;
                 }
 
@@ -460,21 +534,22 @@
                     if (!config.Shelves.length) {
                         host.append(el('div', { className: 'js-empty', textContent: 'No shelves yet. Add one, set its rules and press Refresh now. Then pin the collection in your TV app.' }));
                     }
-                    config.Shelves.forEach(function (s) { host.append(renderShelf(s)); });
+                    config.Shelves.forEach(function (s, i) { host.append(renderShelf(s, i)); });
                 }
 
                 function newShelf() {
                     return {
                         Id: crypto.randomUUID(), Name: 'New shelf', Enabled: true, ItemType: 'Movie', Sort: 'Random',
                         Descending: false, MaxItems: 20, RotationDays: 1, UserId: ZERO, BoxSetId: ZERO, OffSeason: 'Keep',
-                        Rule: { Watched: 'Any', FavoritesOnly: false, GenreMatch: 'Any', Genres: [], ExcludeGenres: [], Tags: [], OfficialRatings: [], TitleContains: [], LibraryIds: [] }
+                        Rule: blankRule()
                     };
                 }
 
                 $('jsAdd').addEventListener('click', function () {
                     config.Shelves.push(newShelf());
                     render(); dirty();
-                    page.querySelectorAll('.js-card')[config.Shelves.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    var cards = page.querySelectorAll('.js-card');
+                    cards[cards.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
                 });
                 $('jsRefreshAll').addEventListener('click', function () {
                     var b = $('jsRefreshAll');
@@ -499,6 +574,7 @@
                 }
 
                 page.addEventListener('pageshow', function () {
+                    detectTheme();
                     Dashboard.showLoadingMsg();
                     Promise.all([ApiClient.getPluginConfiguration(pluginId), ApiClient.getUsers(), ApiClient.getVirtualFolders(),
                         ApiClient.getJSON(ApiClient.getUrl('Genres', { userId: ApiClient.getCurrentUserId(), includeItemTypes: 'Movie,Series', sortBy: 'SortName' })).catch(function () { return { Items: [] }; })]).then(function (r) {

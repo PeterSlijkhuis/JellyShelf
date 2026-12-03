@@ -98,7 +98,7 @@ Notes:
 - Rule logic runs on Candidate snapshots so it is testable without Jellyfin.
 - Watched = watched by at least one user in the shelf's scope (all users, or one).
 - Renaming a shelf renames its BoxSet in place (Guid unchanged).
-- Config page follows the other Jelly plugins: scoped CSS with a js- prefix, cards, switch tiles, autosave bar. Keep it that way.
+- Config page follows the other Jelly plugins: scoped CSS with a js- prefix, cards, switch tiles, autosave bar. Colors under text are solid and per theme (data-js-theme), selects use color-scheme. Keep it that way.
 - Release, build and weekly latest-Jellyfin workflows live in .github/workflows (copied from JellyClean).
 - Seasonal shelves: Engine/Season.cs. Off season the engine leaves the BoxSet alone (Keep) or cuts it to one item (Shrink). Never empty it.
 - If a managed BoxSet is deleted, the engine recreates it with a new Guid and logs a warning. Pins must be redone.

@@ -24,7 +24,7 @@ Commands I still have to run (commit).
 ## Last verification
 - 2026-12-03 dotnet build (Jellyfin 12.2.0): succeeded, 0 warnings (warnings are errors)
 - 2026-12-03 config page JS: node --check OK; rendered with stubbed ApiClient in headless Chromium, layout matches other Jelly plugins
-- 2026-12-03 dotnet test: 13 passed (rules, genre any/all, title match, rotation, sort/cap, diff, season window)
+- 2026-12-03 dotnet test: 14 passed (rules, genre any/all, title/tag/plot match, word start, rotation, sort/cap, diff, season window)
 - Not run: anything against a live Jellyfin server (none available); config page never loaded in a browser
 
 ## Decisions
@@ -44,10 +44,15 @@ Commands I still have to run (commit).
 - Does the series "played" state via item.IsPlayed match what clients show? (blocks: Series shelves)
 
 ## Known issues
+- The Christmas preset word "Cold" also matches things like crime films called Cold Case. Remove it from the Mentions field if that bothers you.
+- Plot matching can include a film that only mentions a holiday in passing. Words are chosen to be specific; tag or trim by hand if one slips in.
 - Collection display order in clients follows Jellyfin's collection sort, not the shelf's rotation order.
 - If the BoxSet is deleted by hand, a new one is created with a new Guid; pins must be redone.
 
 ## Log
+- 2026-12-03 Christmas preset now covers winter too (snow, frozen, blizzard, frost, cold, New Year words; 1 Dec to 6 Jan)
+- 2026-12-03 season presets standardised (Christmas, Halloween, Thanksgiving, Valentine, New Year; Movies, 20, random, daily) and the words rule matches title, tag or plot at word start, so it works without tags; 14 tests pass / next: check false positives on a real library
+- 2026-12-03 config page redesign: theme-aware fields (dark and light), custom select chevron, sections, range fields, pills, Quick start presets that reset old rules; title-or-tag rule; design principles from Leonxlnx/taste-skill (design-taste-frontend) applied: one system, contrast, 44px targets, visible labels, focus rings / next: live check in real Jellyfin dark theme
 - 2026-12-03 workflows checked against JellyClean/JellyBadge: release replayed locally (zip with dll, meta.json, image; manifest with checksum and sourceUrl OK); build runs only on push to main (and by hand) / next: merge development to main, first release
 - 2026-12-03 logo: jellyfish filling shelves (docs/logo.svg), used in docs/jellyshelf.png (README banner and plugin image), the config page header, plugin.json imageUrl and the release zip / next: live server check
 - 2026-12-03 README in the style of the other repos, docs/jellyshelf.png (source docs/banner.html) and docs/settings.png / next: live server check, real screenshots
