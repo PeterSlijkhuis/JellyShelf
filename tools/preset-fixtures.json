@@ -1,0 +1,322 @@
+[
+ {
+  "tvdb": 112269,
+  "title": "Home Alone",
+  "overview": "Kevin McCallister is accidentally left home alone while his extended family takes a trip to Europe at Christmas",
+  "expect": [
+   "Christmas"
+  ]
+ },
+ {
+  "tvdb": 653,
+  "title": "Home Alone 2: Lost in New York",
+  "overview": "One year after Kevin McCallister was left home alone he is stranded in New York City",
+  "expect": [],
+  "note": "known miss: no season word, tag it"
+ },
+ {
+  "tvdb": 337,
+  "title": "Home Alone 3",
+  "overview": "Four internationally wanted hitmen stole a missile-cloaking computer chip",
+  "expect": [],
+  "note": "not a Christmas film"
+ },
+ {
+  "tvdb": 165956,
+  "title": "Home Sweet Home Alone",
+  "overview": "After being left at home by himself for the holidays, 10-year-old Max Mercer must defend his home",
+  "expect": [],
+  "note": "known miss: 'holidays' is too broad to match"
+ },
+ {
+  "tvdb": 5209,
+  "title": "Four Christmases",
+  "overview": "In an effort to avoid their families at Christmas, the two go on vacation",
+  "expect": [
+   "Christmas"
+  ]
+ },
+ {
+  "tvdb": 30770,
+  "title": "Last Christmas",
+  "overview": "A young woman named Kate accepts a job at a department store during the holidays as one of Santa's elves",
+  "expect": [
+   "Christmas"
+  ]
+ },
+ {
+  "tvdb": 2483,
+  "title": "Arthur Christmas",
+  "overview": "Santa's clumsy son Arthur sets out on a mission with St. Nick's father",
+  "expect": [
+   "Christmas"
+  ]
+ },
+ {
+  "tvdb": 893,
+  "title": "Christmas Vacation",
+  "overview": "With Christmas only a few weeks away, Clark Griswold decides it is time to get a Christmas tree",
+  "expect": [
+   "Christmas"
+  ]
+ },
+ {
+  "tvdb": 1498,
+  "title": "The Nightmare Before Christmas",
+  "overview": "Jack Skellington, king of Halloween Town, discovers Christmas Town",
+  "expect": [
+   "Christmas",
+   "Halloween"
+  ]
+ },
+ {
+  "tvdb": 5959,
+  "title": "Black Christmas",
+  "overview": "It's time for Christmas break, and the sorority sisters make plans for the holiday",
+  "expect": [
+   "Christmas"
+  ]
+ },
+ {
+  "tvdb": 1931,
+  "title": "The Christmas Chronicles",
+  "overview": "After accidentally crashing Santa's sleigh, a brother and sister pull an all-nighter to save Christmas",
+  "expect": [
+   "Christmas"
+  ]
+ },
+ {
+  "tvdb": 340479,
+  "title": "Catering Christmas",
+  "overview": "A fledgling caterer is hired to cater this year's annual Christmas Gala dinner",
+  "expect": [
+   "Christmas"
+  ]
+ },
+ {
+  "tvdb": 359135,
+  "title": "That Christmas",
+  "overview": "A series of entwined tales about love and loneliness, and Santa Claus making a big mistake",
+  "expect": [
+   "Christmas"
+  ]
+ },
+ {
+  "tvdb": 9741,
+  "title": "A Girl Walks Home Alone at Night",
+  "overview": "A young, hardworking Iranian man named Arash lives with and takes care of his heroin-addicted father",
+  "expect": []
+ },
+ {
+  "tvdb": 623,
+  "title": "Halloween",
+  "overview": "Laurie, a beleaguered high schooler, becomes the focus of a maniac who has escaped from an asylum",
+  "expect": [
+   "Halloween"
+  ]
+ },
+ {
+  "tvdb": 55,
+  "title": "Halloween",
+  "overview": "Laurie Strode confronts Michael Myers, who has haunted her since his killing spree on Halloween night four decades ago",
+  "expect": [
+   "Halloween"
+  ]
+ },
+ {
+  "tvdb": 6963,
+  "title": "Halloweentown",
+  "overview": "Marnie follows her estranged grandmother to her home in Halloweentown, where witches and goblins live",
+  "expect": [
+   "Halloween"
+  ]
+ },
+ {
+  "tvdb": 140519,
+  "title": "Hubie Halloween",
+  "overview": "Hubie keeps his town safe on Halloween",
+  "expect": [
+   "Halloween"
+  ]
+ },
+ {
+  "tvdb": 338795,
+  "title": "Spirit Halloween",
+  "overview": "three middle school friends who think they've outgrown trick or treating dare to spend the night locked inside the store",
+  "expect": [
+   "Halloween"
+  ]
+ },
+ {
+  "tvdb": 124,
+  "title": "Goosebumps 2: Haunted Halloween",
+  "overview": "Teenager Sarah Quinn lives with her mother and younger brother in Wardenclyffe, New York",
+  "expect": [
+   "Halloween"
+  ]
+ },
+ {
+  "tvdb": 349452,
+  "title": "Thanksgiving",
+  "overview": "After a Black Friday riot ends in tragedy, a mysterious Thanksgiving-inspired killer terrorizes Plymouth",
+  "expect": [
+   "Thanksgiving"
+  ]
+ },
+ {
+  "tvdb": 45444,
+  "title": "Garfield's Thanksgiving",
+  "overview": "Garfield and Odie scare Jon out of bed with military music",
+  "expect": [
+   "Thanksgiving"
+  ]
+ },
+ {
+  "tvdb": 14184,
+  "title": "A Charlie Brown Thanksgiving",
+  "overview": "Peppermint Patty invites herself and her friends over to Charlie Brown's for Thanksgiving",
+  "expect": [
+   "Thanksgiving"
+  ]
+ },
+ {
+  "tvdb": 40268,
+  "title": "A Family Thanksgiving",
+  "overview": "Claudia is a successful trial attorney who graduated at the top of her class from Harvard Law School",
+  "expect": [
+   "Thanksgiving"
+  ]
+ },
+ {
+  "tvdb": 342078,
+  "title": "A Waltons Thanksgiving",
+  "overview": "The Walton family enthusiastically prepares for the annual Harvest Festival Fair",
+  "expect": [
+   "Thanksgiving"
+  ]
+ },
+ {
+  "tvdb": 2750,
+  "title": "Valentine's Day",
+  "overview": "The tripwires of modern love are exposed in a carousel involving relationships on the most romantic day of the year: February 14.",
+  "expect": [
+   "Valentine"
+  ]
+ },
+ {
+  "tvdb": 6694,
+  "title": "Valentine",
+  "overview": "At a junior high school St. Valentine's Day dance in 1988 San Francisco, Jeremy Melton asks four popular girls to dance",
+  "expect": [
+   "Valentine"
+  ]
+ },
+ {
+  "tvdb": 104261,
+  "title": "Valentine's Again",
+  "overview": "Katherine, a workaholic executive, endures the worst Valentine's Day date of her life",
+  "expect": [
+   "Valentine"
+  ]
+ },
+ {
+  "tvdb": 6087,
+  "title": "My Bloody Valentine",
+  "overview": "In 1997 on Valentine's Day, a cave-in traps six miners",
+  "expect": [
+   "Valentine"
+  ]
+ },
+ {
+  "tvdb": 71654,
+  "title": "Brasserie Valentine",
+  "overview": "Valentijn runs a successful restaurant. On Valentine's Day, the restaurant is fully booked",
+  "expect": [
+   "Valentine"
+  ]
+ },
+ {
+  "tvdb": 2669,
+  "title": "Blue Valentine",
+  "overview": "Dean is a young hopeless romantic high school dropping out, working for a moving company in Brooklyn",
+  "expect": [],
+  "note": "title word at start of a word must not match Blue Valentine"
+ },
+ {
+  "tvdb": 30462,
+  "title": "Shirley Valentine",
+  "overview": "",
+  "expect": [],
+  "note": "person name, not the holiday"
+ },
+ {
+  "tvdb": 64185,
+  "title": "Valentine Road",
+  "overview": "On February 12, 2008 in Oxnard, California, eighth-grade student Brandon McInerney shot his classmate",
+  "expect": []
+ },
+ {
+  "tvdb": 22300,
+  "title": "The Lost Valentine",
+  "overview": "A TV journalist works on a profile of a woman whose husband was declared Missing in action sixty years ago",
+  "expect": [],
+  "note": "known miss: no season word in title or plot"
+ },
+ {
+  "tvdb": 6696,
+  "title": "New Year's Eve",
+  "overview": "The lives of several couples and singles in New York intertwine throughout New Year's Eve.",
+  "expect": [
+   "New Year"
+  ]
+ },
+ {
+  "tvdb": 11249,
+  "title": "Happy New Year",
+  "overview": "A revenge-seeking diamond thief gathers a ragtag crew to infiltrate a Dubai hotel hosting a dance contest",
+  "expect": [
+   "New Year"
+  ]
+ },
+ {
+  "tvdb": 37087,
+  "title": "New Year's Evil",
+  "overview": "As the film begins New Year's Eve is on its way and television's most famous punk rock lady icon is holding a countdown",
+  "expect": [
+   "New Year"
+  ]
+ },
+ {
+  "tvdb": 146234,
+  "title": "New Year's Kiss",
+  "overview": "Kelly Hartwick swears off dating in order to focus on a major Christmas ad campaign",
+  "expect": [
+   "Christmas",
+   "New Year"
+  ]
+ },
+ {
+  "tvdb": 304693,
+  "title": "Nouvel An",
+  "overview": "December 31st, at dusk. Florence, 37 weeks pregnant, is preparing for new year’s eve party",
+  "expect": [
+   "New Year"
+  ]
+ },
+ {
+  "tvdb": 345856,
+  "title": "New Year, New You",
+  "overview": "A group of old friends gather for a girls’ night on New Years Eve",
+  "expect": [
+   "New Year"
+  ]
+ },
+ {
+  "tvdb": 8251,
+  "title": "My Bloody Valentine",
+  "overview": "A group of friends attempt to defy a folk tale surrounding a murderer who kills people on Valentine's Day",
+  "expect": [
+   "Valentine"
+  ]
+ }
+]

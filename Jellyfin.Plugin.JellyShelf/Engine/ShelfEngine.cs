@@ -5,6 +5,7 @@ using MediaBrowser.Controller.Collections;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Library;
+using MediaBrowser.Controller.Providers;
 using MediaBrowser.Model.Entities;
 using Microsoft.Extensions.Logging;
 
@@ -20,6 +21,7 @@ public sealed class ShelfEngine
     private readonly ICollectionManager _collections;
     private readonly IUserManager _users;
     private readonly IUserDataManager _userData;
+    private readonly IProviderManager _providers;
     private readonly ILogger<ShelfEngine> _log;
 
     public ShelfEngine(
@@ -27,12 +29,14 @@ public sealed class ShelfEngine
         ICollectionManager collections,
         IUserManager users,
         IUserDataManager userData,
+        IProviderManager providers,
         ILogger<ShelfEngine> log)
     {
         _library = library;
         _collections = collections;
         _users = users;
         _userData = userData;
+        _providers = providers;
         _log = log;
     }
 
@@ -84,6 +88,11 @@ public sealed class ShelfEngine
     private async Task<RefreshResult> RefreshAsync(ShelfDefinition shelf)
     {
         var boxSet = FindBoxSet(shelf);
+        if (boxSet is not null)
+        {
+            await ApplyArtworkAsync(shelf, boxSet).ConfigureAwait(false);
+        }
+
         var inSeason = Season.IsActive(shelf, DateOnly.FromDateTime(DateTime.Now));
 
         if (!inSeason && (boxSet is null || shelf.OffSeason == OffSeason.Keep))
@@ -116,6 +125,7 @@ public sealed class ShelfEngine
                 ItemIdList = desired.Select(g => g.ToString("N")).ToArray()
             }).ConfigureAwait(false);
             shelf.BoxSetId = boxSet.Id;
+            await ApplyArtworkAsync(shelf, boxSet).ConfigureAwait(false);
             _log.LogInformation("JellyShelf: created BoxSet {Id} for shelf '{Shelf}'", boxSet.Id, shelf.Name);
             return new RefreshResult(shelf.Id, shelf.Name, desired.Count, 0, desired.Count);
         }
@@ -143,6 +153,26 @@ public sealed class ShelfEngine
         }
 
         return new RefreshResult(shelf.Id, shelf.Name, add.Count, remove.Count, desired.Count);
+    }
+
+    /// <summary>Puts the built-in artwork on the collection once per chosen key. Only the image changes, never the collection itself, so the Guid and pins stay.</summary>
+    private async Task ApplyArtworkAsync(ShelfDefinition shelf, BoxSet boxSet)
+    {
+        if (shelf.Artwork.Length == 0 || shelf.Artwork == shelf.ArtworkApplied)
+        {
+            return;
+        }
+
+        await using var image = ArtworkCatalog.Open(shelf.Artwork);
+        if (image is null)
+        {
+            _log.LogWarning("JellyShelf: no artwork called '{Key}' for shelf '{Shelf}'", shelf.Artwork, shelf.Name);
+            return;
+        }
+
+        await _providers.SaveImage(boxSet, image, "image/jpeg", ImageType.Primary, null, CancellationToken.None).ConfigureAwait(false);
+        await boxSet.UpdateToRepositoryAsync(ItemUpdateType.ImageUpdate, CancellationToken.None).ConfigureAwait(false);
+        shelf.ArtworkApplied = shelf.Artwork;
     }
 
     /// <summary>Looks up by stored Id first, then adopts a BoxSet with the same name. Never creates.</summary>
@@ -184,9 +214,30 @@ public sealed class ShelfEngine
         var now = DateTime.UtcNow;
         var matches = items
             .Select(i => ToCandidate(i, users))
-            .Where(c => RuleEvaluator.Matches(shelf.Rule, c, now));
+            .Select(c => (Item: c, Seeded: shelf.SeedList.Length > 0 && SeedLists.Matches(shelf.SeedList, c)))
+            .Where(x => RuleEvaluator.Matches(shelf.Rule, x.Item, now, x.Seeded))
+            .Select(x => RuleEvaluator.Annotate(shelf.Rule, x.Item, x.Seeded));
 
-        return RotationStrategy.Select(matches, shelf, DateOnly.FromDateTime(now));
+        var pinned = shelf.IncludeItems
+            .Select(p => _library.GetItemById(p.Id))
+            .OfType<BaseItem>()
+            .Select(i => ToCandidate(i, users) with { Reason = "Pinned" });
+
+        return RotationStrategy.Select(matches, shelf, DateOnly.FromDateTime(now), pinned);
+    }
+
+    /// <summary>Title search for the picker on the settings page.</summary>
+    public IReadOnlyList<ShelfPick> Search(string term, ShelfItemType type)
+    {
+        var kind = type == ShelfItemType.Series ? BaseItemKind.Series : BaseItemKind.Movie;
+        return _library.GetItemList(new InternalItemsQuery
+        {
+            IncludeItemTypes = [kind],
+            Recursive = true,
+            IsVirtualItem = false,
+            SearchTerm = term,
+            Limit = 20
+        }).Select(i => new ShelfPick { Id = i.Id, Name = i.Name, Year = i.ProductionYear }).ToList();
     }
 
     private Candidate ToCandidate(BaseItem item, List<User> users)
@@ -224,6 +275,7 @@ public sealed class ShelfEngine
             watched,
             favorite,
             last,
-            item.Overview);
+            item.Overview,
+            item.ProviderIds.TryGetValue("Tvdb", out var tvdb) ? tvdb : null);
     }
 }

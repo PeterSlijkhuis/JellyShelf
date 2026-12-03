@@ -50,6 +50,7 @@ Commands I still have to run (commit).
 - If the BoxSet is deleted by hand, a new one is created with a new Guid; pins must be redone.
 
 ## Log
+- 2026-12-03 live page updates: settings are read with no-store fetch (likely cause of the stale page), Refresh now shows counts at once and re-runs an open preview, Refresh all updates in place, status lines poll every 15 s; checked in headless Chromium with a stubbed server / next: confirm on a real server
 - 2026-12-03 Christmas preset now covers winter too (snow, frozen, blizzard, frost, cold, New Year words; 1 Dec to 6 Jan)
 - 2026-12-03 season presets standardised (Christmas, Halloween, Thanksgiving, Valentine, New Year; Movies, 20, random, daily) and the words rule matches title, tag or plot at word start, so it works without tags; 14 tests pass / next: check false positives on a real library
 - 2026-12-03 config page redesign: theme-aware fields (dark and light), custom select chevron, sections, range fields, pills, Quick start presets that reset old rules; title-or-tag rule; design principles from Leonxlnx/taste-skill (design-taste-frontend) applied: one system, contrast, 44px targets, visible labels, focus rings / next: live check in real Jellyfin dark theme
@@ -60,3 +61,25 @@ Commands I still have to run (commit).
 - 2026-12-03 added seasonal shelves (yearly window, wraps new year, Keep or Shrink off season, presets in UI) and a title-contains rule; 12 tests pass / next: live server check
 - 2026-12-03 restyled config page to match JellyClean/JellyBadge; added library filter, in-place rename, last-run status, poster preview, build/release workflows, plugin.json, Directory.Build.props, editorconfig, license / next: live server check
 - 2026-12-03 scaffolded plugin, engine, task, API, config page, tests, docs / next: live server check
+
+## Round: precision and artwork
+- Rules: TitleContains = title or tag (strong). New PlotContains = overview only (weak, Christmas-specific words). Winter words (Snow, Winter, Frozen, Blizzard, Sleigh) are title/tag only.
+- Artwork: 11 original jellyfish posters in Artwork/*.jpg, embedded, set once as the Primary image of the BoxSet via IProviderManager.SaveImage (Guid unchanged). Generator: tools/make-artwork.mjs. Shelf.Artwork / ArtworkApplied track it.
+- Controller: anonymous GET Artwork/{key} for the config page thumbnail.
+- Checks: dotnet build (0 warnings), dotnet test (19 passed).
+- Unverified live: SaveImage on 12.2, AllowAnonymous on the artwork route, remaining title false positives (Winter Soldier, Frozen Empire).
+- Next: first run on a real Jellyfin.
+
+## Round: preset words checked against TVDB
+- Reworded seasonal presets (dropped Snow, Winter, Holiday, Santa, bare Valentine; added phrases, Hocus Pocus, Nouvel An).
+- tools/check-presets.mjs + tools/preset-fixtures.json: 41 real TVDB movies (ids, titles, abbreviated overviews) vs all seasonal presets. Run: node tools/check-presets.mjs. Result 41/41. Known misses (no season word in title or plot) are listed in the fixtures with a note.
+- Genre gate not built: Jellyfin has no keyword or holiday genre import; TVDB "Holiday" genre only exists in TVDB-sourced libraries.
+
+## Round: best matches, auto and manual
+- Shelf.IncludeItems / ExcludeItems (ShelfPick: Id, Name, Year). Include = pinned first, counts toward MaxItems, never cut by the cap. Exclude wins over include and rules. Items added by hand in Jellyfin are still removed by the next diff, so use these lists.
+- Score: curated list 3, tag or title word 2, plot word 1. Random order shuffles within each score, so the cap keeps the strongest. Other sort orders ignore the score.
+- Engine/SeedLists.cs: curated films for christmas, halloween, thanksgiving, valentine, newyear. Matches TVDB id (where verified) or exact title plus year. Shelf.SeedList is set by the seasonal presets. Seeded films skip only the word rule, not the other rules.
+- API: GET JellyShelf/Search?q=&type= for the picker. Preview items carry a Reason.
+- Page: Hand-picked section (search-as-you-type), preview shows the reason plus Pin and Exclude buttons per poster, preview stays open after a re-render.
+- Checks: build 0 warnings, 24 tests pass, page smoke-tested in Chromium with stubbed ApiClient (picker, reasons).
+- Unverified live: ProviderIds["Tvdb"] key name, SearchTerm query behavior, seed title spelling vs the library (library names must match exactly, with the year).
