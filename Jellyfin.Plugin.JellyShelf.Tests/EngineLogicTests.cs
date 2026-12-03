@@ -85,6 +85,16 @@ public class EngineLogicTests
         var rule = new ShelfRule { TitleContains = ["christmas", "santa"] };
         Assert.True(RuleEvaluator.Matches(rule, C(1) with { Name = "The Santa Clause" }, Now));
         Assert.False(RuleEvaluator.Matches(rule, C(1) with { Name = "Heat" }, Now));
+        Assert.True(RuleEvaluator.Matches(rule, C(1) with { Name = "Heat", Tags = ["Christmas"] }, Now));
+        Assert.True(RuleEvaluator.Matches(rule, C(1) with { Name = "Heat", Overview = "A cop on Christmas Eve." }, Now));
+    }
+
+    [Fact]
+    public void Mentions_start_a_word_so_elf_does_not_match_himself()
+    {
+        var rule = new ShelfRule { TitleContains = ["elf"] };
+        Assert.False(RuleEvaluator.Matches(rule, C(1) with { Overview = "He found himself alone." }, Now));
+        Assert.True(RuleEvaluator.Matches(rule, C(1) with { Overview = "An elf in New York." }, Now));
     }
 
     [Theory]

@@ -13,4 +13,5 @@ public sealed record Candidate(
     string? OfficialRating,
     bool Watched,
     bool Favorite,
-    DateTime? LastPlayed);
+    DateTime? LastPlayed,
+    string? Overview = null);

@@ -223,6 +223,7 @@ public sealed class ShelfEngine
             item.OfficialRating,
             watched,
             favorite,
-            last);
+            last,
+            item.Overview);
     }
 }
