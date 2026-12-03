@@ -1,7 +1,11 @@
+using System.Text.Json.Serialization;
+
 namespace Jellyfin.Plugin.JellyShelf.Configuration;
 
+[JsonConverter(typeof(JsonStringEnumConverter))]
 public enum ShelfItemType { Movie, Series }
 
+[JsonConverter(typeof(JsonStringEnumConverter))]
 public enum ShelfSort { Random, Title, Year, DateAdded, CommunityRating, Runtime }
 
 public class ShelfDefinition
@@ -33,4 +37,13 @@ public class ShelfDefinition
 
     /// <summary>Id of the managed BoxSet. Set by the engine; never change it by hand.</summary>
     public Guid BoxSetId { get; set; } = Guid.Empty;
+
+    /// <summary>When the engine last refreshed this shelf. Set by the engine.</summary>
+    public DateTime? LastRun { get; set; }
+
+    public int LastAdded { get; set; }
+
+    public int LastRemoved { get; set; }
+
+    public int LastTotal { get; set; }
 }
